@@ -234,7 +234,7 @@ function fit(){const r=devicePixelRatio||1;fx.width=innerWidth*r;fx.height=inner
 function confetti(){if(reduce)return;fit();const cols=["#ffd36b","#f08a00","#2fa866","#3ec6d6","#ff6b8b","#ffffff"];for(let i=0;i<110;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6,vr:(Math.random()-.5)*.4,s:5+Math.random()*7,c:cols[i%cols.length],l:1});if(!raf)raf=requestAnimationFrame(loop)}
 let lastT=0;function loop(t){const dt=Math.min(2,(t-lastT)/16.7||1);lastT=t;fc.clearRect(0,0,innerWidth,innerHeight);parts.forEach(p=>{p.vy+=.35*dt;p.vx*=.995;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.l-=.0075*dt;fc.save();fc.globalAlpha=Math.max(0,p.l);fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fc.restore()});parts=parts.filter(p=>p.l>0&&p.y<innerHeight+20);if(parts.length)raf=requestAnimationFrame(loop);else{raf=0;fc.clearRect(0,0,innerWidth,innerHeight)}}
 /* ---------- game ---------- */
-const ROWS=["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرةوزظذ"];
+const ROWS=["ضصثقفغعهخحج","شسيبلاتنمكط","ذئءؤرىةوزظد"];
 let mode="daily",answer="",guesses=[],cur="",over=false,busy=false,kst={},chalWord=null,dayN=0;
 const gridEl=$("#grid");
 function sizeBoard(){const b=$("#board").getBoundingClientRect();const gap=7;const ts=Math.max(34,Math.min(66,(b.width-gap*4)/5,(b.height-gap*5-6)/6));document.documentElement.style.setProperty("--ts",ts+"px");document.documentElement.style.setProperty("--gap",gap+"px")}
