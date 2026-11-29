@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ذاكرة مصر</title>
+<style>
+:root{--sand:#f3e1b3;--gold:#d9a521;--dark:#3b2a14;--teal:#0f6e73}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;color:var(--dark);background:linear-gradient(#0f6e73,#0a4a56 55%,#d9a521 55.2%,#f3e1b3);overflow:hidden}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:8px 10px}
+header{display:flex;justify-content:space-between;align-items:center;color:#fff}
+h1{margin:0;font-size:26px;color:#ffd86b;text-shadow:0 2px 0 #0006}
+.ib{background:#ffffff30;border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer;margin-inline-start:6px}
+#hud{display:flex;justify-content:space-around;background:#00000040;color:#fff;border-radius:14px;padding:6px;margin:8px 0;font-size:16px}
+#hud b{color:#ffd86b;font-size:20px;margin-inline-start:4px}
+#board{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#grid{display:grid;gap:8px;width:100%;direction:ltr}
+.c{perspective:600px;aspect-ratio:1;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.c.up .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border:3px solid var(--dark)}
+.b{background:repeating-linear-gradient(45deg,#e4b93f 0 8px,#d9a521 8px 16px);font-size:clamp(20px,6vw,34px);color:#8a5a0a}
+.b::after{content:"؟"}
+.f{transform:rotateY(180deg);background:#fff8e1;font-size:clamp(28px,9vw,54px)}
+.c.ok .f{background:#c8f0c0;border-color:#2a9d5c;animation:pulse .5s}
+@keyframes pulse{50%{transform:rotateY(180deg) scale(1.12)}}
+.c.bad .f{background:#ffd0d0}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}
+.modal.off{display:none}
+.card{background:var(--sand);border:4px solid var(--dark);border-radius:22px;padding:20px;width:min(88vw,380px);text-align:center}
+.card h2{margin:0 0 8px;color:#8a5a0a;font-size:28px}
+.btn{display:block;width:100%;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:13px;font-size:19px;font-weight:700;font-family:inherit;margin:8px 0;cursor:pointer}
+.btn.g{background:var(--gold);color:var(--dark)}
+.stars{font-size:38px;letter-spacing:4px}
+p{margin:6px 0;line-height:1.6}
+</style></head><body>
+<div id="app">
+<header><h1>ذاكرة مصر</h1><div><button class="ib" id="bSnd">🔊</button><button class="ib" id="bRe">↻</button><button class="ib" id="bMenu">☰</button></div></header>
+<div id="hud"><span>الحركات<b id="mv">0</b></span><span>الوقت<b id="tm">0</b></span><span>أفضل<b id="bs">-</b></span></div>
+<div id="board"><div id="grid"></div></div>
+</div>
+<div class="modal" id="mMenu"><div class="card"><h2>ذاكرة مصر</h2><p>اقلب الكروت ودوّر على الأزواج المتشابهة بأقل حركات.</p>
+<button class="btn" data-lv="0">سهل (٦ أزواج)</button><button class="btn" data-lv="1">متوسط (٨ أزواج)</button><button class="btn" data-lv="2">صعب (١٠ أزواج)</button><p id="best" style="font-size:14px"></p></div></div>
+<div class="modal off" id="mWin"><div class="card"><h2>مبروك! 🎉</h2><div class="stars" id="st"></div><p id="res"></p><button class="btn g" id="bAgain">العب تاني</button><button class="btn" id="bToMenu">القائمة</button></div></div>
+<script>
+const E=['🐪','🏺','🐊','🌴','🧿','🥙','☕','🍉','🐈','🌙','⛵','🥁','🦅','🌺','🏜️','🧆'];
+const LV=[{n:6,cols:3},{n:8,cols:4},{n:10,cols:4}];
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=s=>document.querySelector(s);
+let sound=LS('mm_snd')!==false,lv=0,first=null,lock=false,moves=0,pairs=0,secs=0,timer=null,started=false,best=LS('mm_best')||{};
+let AC;function beep(f,d=.1,t='sine',v=.15,at=0){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+at);o.stop(AC.currentTime+at+d)}catch(e){}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function ar(n){return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}
+function showBest(){$('#bs').textContent=best[lv]?ar(best[lv]):'-';$('#best').textContent=['سهل','متوسط','صعب'].map((n,i)=>best[i]?`${n}: ${ar(best[i])} حركة`:'').filter(Boolean).join(' | ')}
+function start(l){lv=l;const {n,cols}=LV[l];clearInterval(timer);started=false;first=null;lock=false;moves=0;pairs=0;secs=0;$('#mv').textContent='٠';$('#tm').textContent='٠';
+const cards=shuffle([...shuffle([...E]).slice(0,n),...shuffle([...E]).slice(0,0)]);const deck=shuffle([...cards,...cards].slice());
+const g=$('#grid');g.innerHTML='';g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+const rows=Math.ceil(n*2/cols);g.style.maxWidth=`min(100%,${Math.floor((innerHeight-190)/rows*cols)}px)`;
+deck.forEach(e=>{const c=document.createElement('div');c.className='c';c.dataset.e=e;c.innerHTML=`<div class="in"><div class="b"></div><div class="f">${e}</div></div>`;c.onclick=()=>flip(c);g.appendChild(c)});
+$('#mMenu').classList.add('off');$('#mWin').classList.add('off');showBest()}
+function flip(c){if(lock||c.classList.contains('up'))return;if(!started){started=true;timer=setInterval(()=>{secs++;$('#tm').textContent=ar(secs)},1000)}
+c.classList.add('up');beep(500,.06,'triangle');
+if(!first){first=c;return}
+moves++;$('#mv').textContent=ar(moves);const a=first;first=null;
+if(a.dataset.e===c.dataset.e){pairs++;setTimeout(()=>{a.classList.add('ok');c.classList.add('ok');[660,880].forEach((f,i)=>beep(f,.15,'triangle',.15,i*.1))},350);if(pairs===LV[lv].n)setTimeout(win,900)}
+else{lock=true;setTimeout(()=>{c.classList.add('bad');a.classList.add('bad');beep(200,.2,'sawtooth',.08)},350);setTimeout(()=>{a.classList.remove('up','bad');c.classList.remove('up','bad');lock=false},950)}}
+function win(){clearInterval(timer);const n=LV[lv].n;const stars=moves<=n+2?3:moves<=n*1.6?2:1;
+if(!best[lv]||moves<best[lv]){best[lv]=moves;SV('mm_best',best)}showBest();
+$('#st').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);$('#res').textContent=`خلصت في ${ar(moves)} حركة و${ar(secs)} ثانية`;$('#mWin').classList.remove('off');[523,659,784,1046].forEach((f,i)=>beep(f,.25,'triangle',.15,i*.12))}
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>start(+b.dataset.lv));
+$('#bAgain').onclick=()=>start(lv);$('#bRe').onclick=()=>start(lv);
+$('#bToMenu').onclick=()=>{$('#mWin').classList.add('off');$('#mMenu').classList.remove('off')};$('#bMenu').onclick=()=>{clearInterval(timer);$('#mMenu').classList.remove('off')};
+$('#bSnd').onclick=()=>{sound=!sound;SV('mm_snd',sound);$('#bSnd').textContent=sound?'🔊':'🔇'};$('#bSnd').textContent=sound?'🔊':'🔇';
+addEventListener('resize',()=>{});
+showBest();
+if(location.hash.startsWith('#l')){start(+location.hash[2])}
+</script></body></html>

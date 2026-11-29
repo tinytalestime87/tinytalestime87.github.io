@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>ثلاثية مصر</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}html,body{margin:0;height:100%;overflow:hidden;background:#0a4a56;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;color:#fff}#w{height:100%;display:flex;align-items:center;justify-content:center}canvas{background:#000;max-width:100%;max-height:100%}#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;flex-direction:column;text-align:center;padding:20px}#ov h1{color:#ffd86b;font-size:36px;margin:0 0 8px}#ov p{margin:6px;font-size:18px;line-height:1.6}.btn{background:#ffd86b;color:#3b2a14;border:0;border-radius:16px;padding:14px 34px;font-size:22px;font-weight:700;font-family:inherit;margin:10px;cursor:pointer}#snd{position:fixed;top:8px;left:8px;background:#fff3;border:0;color:#fff;border-radius:12px;width:42px;height:42px;font-size:20px;z-index:5}</style></head><body><div id="w"><canvas id="c"></canvas></div><button id="snd">🔊</button><div id="ov"><h1>ثلاثية مصر</h1><p>بدّل مكان حجرين متجاورين عشان تكوّن ٣ أو أكتر من نفس النوع. عندك ٢٥ حركة، اجمع أكبر نتيجة.</p><p id="best"></p><button class="btn" id="go">ابدأ</button></div><script>
+const cv=document.getElementById("c"),X=cv.getContext("2d");const ov=document.getElementById("ov"),go=document.getElementById("go");
+let sound=true;const AC=new (window.AudioContext||window.webkitAudioContext)();function beep(f,d=.1,t="sine",v=.12,at=0){if(!sound)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+at);o.stop(AC.currentTime+at+d)}catch(e){}}
+document.getElementById("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"🔊":"🔇"};
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const KEY="m3_best";let best=+localStorage.getItem(KEY)||0;function showBest(){document.getElementById("best").textContent=best?"أفضل نتيجة: "+ar(best):""}showBest();
+function fit(W,H){const s=Math.min(innerWidth/W,innerHeight/H);cv.width=W;cv.height=H;cv.style.width=W*s+"px";cv.style.height=H*s+"px";return s}
+function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]||e.changedTouches[0]:e;return{x:(t.clientX-r.left)/r.width*cv.width,y:(t.clientY-r.top)/r.height*cv.height}}
+function end(score,msg){if(score>best){best=score;localStorage.setItem(KEY,best)}showBest();document.querySelector("#ov h1").textContent=msg;document.querySelector("#ov p").textContent="النتيجة: "+ar(score);go.textContent="العب تاني";ov.style.display="flex"}
+
+const W=360,H=520,N=7,S=48,OX=12,OY=130;fit(W,H);addEventListener("resize",()=>{fit(W,H);draw()});
+const T=["🥙","🍉","🧆","☕","🍯","🌴"],COL=["#e9b44c","#e85d75","#c98b4a","#8a5a3a","#f2c14e","#4caf7a"];
+let g,score,moves,busy,sel,run=false,pop=[];
+const rnd=()=>Math.random()*T.length|0;
+function init(){do{g=Array.from({length:N},()=>Array.from({length:N},rnd))}while(find().length);score=0;moves=25;busy=false;sel=null;run=true;draw()}
+function find(){const m=new Set;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=g[r][c];if(v<0)continue;if(c<N-2&&g[r][c+1]===v&&g[r][c+2]===v){let k=c;while(k<N&&g[r][k]===v){m.add(r*N+k);k++}}if(r<N-2&&g[r+1][c]===v&&g[r+2][c]===v){let k=r;while(k<N&&g[k][c]===v){m.add(k*N+c);k++}}}return[...m]}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function resolve(){let combo=0;let m;while((m=find()).length){combo++;beep(500+combo*100,.15,"triangle");for(const i of m){const r=i/N|0,c=i%N;pop.push({x:OX+c*S+S/2,y:OY+r*S+S/2,t:1,col:COL[g[r][c]]});g[r][c]=-1}score+=m.length*10*combo;draw();await sleep(250);
+for(let c=0;c<N;c++){let w=N-1;for(let r=N-1;r>=0;r--)if(g[r][c]>=0){g[w][c]=g[r][c];if(w!==r)g[r][c]=-1;w--}for(let r=w;r>=0;r--)g[r][c]=rnd()}draw();await sleep(250)}}
+function hasMove(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;[g[r][c],g[r2][c2]]=[g[r2][c2],g[r][c]];const f=find().length;[g[r][c],g[r2][c2]]=[g[r2][c2],g[r][c]];if(f)return true}return false}
+async function swap(a,b){busy=true;[g[a.r][a.c],g[b.r][b.c]]=[g[b.r][b.c],g[a.r][a.c]];draw();await sleep(150);
+if(!find().length){beep(180,.15,"sawtooth",.1);[g[a.r][a.c],g[b.r][b.c]]=[g[b.r][b.c],g[a.r][a.c]];draw();await sleep(150);busy=false;return}
+moves--;await resolve();while(!hasMove()){init0()}
+busy=false;draw();if(moves<=0){run=false;[523,659,784].forEach((f,i)=>beep(f,.25,"triangle",.15,i*.12));end(score,"خلصت الحركات!")}}
+function init0(){do{g=Array.from({length:N},()=>Array.from({length:N},rnd))}while(find().length)}
+function cell(e){const p=pos(e);const c=Math.floor((p.x-OX)/S),r=Math.floor((p.y-OY)/S);return r>=0&&r<N&&c>=0&&c<N?{r,c}:null}
+let down=null;
+cv.addEventListener("pointerdown",e=>{if(!run||busy)return;AC.resume();const k=cell(e);if(!k)return;if(sel&&Math.abs(sel.r-k.r)+Math.abs(sel.c-k.c)===1){const s=sel;sel=null;swap(s,k);return}sel=k;down={k,x:pos(e).x,y:pos(e).y};beep(520,.04,"triangle");draw()});
+cv.addEventListener("pointermove",e=>{if(!down||!run||busy)return;const p=pos(e),dx=p.x-down.x,dy=p.y-down.y;if(Math.max(Math.abs(dx),Math.abs(dy))>S*.5){const k=down.k;const n=Math.abs(dx)>Math.abs(dy)?{r:k.r,c:k.c+Math.sign(dx)}:{r:k.r+Math.sign(dy),c:k.c};down=null;sel=null;if(n.r>=0&&n.r<N&&n.c>=0&&n.c<N)swap(k,n);else draw()}});
+addEventListener("pointerup",()=>down=null);
+go.onclick=()=>{AC.resume();ov.style.display="none";init()};
+function draw(){const bg=X.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0f6e73");bg.addColorStop(1,"#0a4a56");X.fillStyle=bg;X.fillRect(0,0,W,H);
+X.fillStyle="#ffd86b";X.font="bold 28px sans-serif";X.textAlign="center";X.fillText("ثلاثية مصر",W/2,50);X.fillStyle="#fff";X.font="20px sans-serif";X.textAlign="right";X.fillText("النتيجة "+ar(score||0),W-16,95);X.textAlign="left";X.fillText("الحركات "+ar(moves||0),16,95);
+X.fillStyle="#00000055";X.fillRect(OX-4,OY-4,N*S+8,N*S+8);if(!g)return;
+X.textAlign="center";X.textBaseline="middle";X.font="34px serif";
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=OX+c*S,y=OY+r*S;X.fillStyle=(r+c)%2?"#ffffff14":"#ffffff08";X.fillRect(x,y,S,S);if(sel&&sel.r===r&&sel.c===c){X.fillStyle="#ffd86b88";X.fillRect(x,y,S,S)}if(g[r][c]>=0){X.fillStyle="#fff";X.fillText(T[g[r][c]],x+S/2,y+S/2+2)}}
+pop=pop.filter(p=>p.t>0);for(const p of pop){p.t-=.15;X.fillStyle=p.col;for(let k=0;k<6;k++){const a=k*1.05;X.fillRect(p.x+Math.cos(a)*(1-p.t)*30,p.y+Math.sin(a)*(1-p.t)*30,5,5)}}if(pop.length)requestAnimationFrame(draw)}
+draw();window.__t={init,find,swap,get g(){return g},get score(){return score}};
+</script></body></html>

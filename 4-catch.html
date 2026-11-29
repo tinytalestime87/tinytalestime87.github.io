@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>اصطد الحاجات</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}html,body{margin:0;height:100%;overflow:hidden;background:#0a4a56;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;color:#fff}#w{height:100%;display:flex;align-items:center;justify-content:center}canvas{background:#000;max-width:100%;max-height:100%}#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;flex-direction:column;text-align:center;padding:20px}#ov h1{color:#ffd86b;font-size:36px;margin:0 0 8px}#ov p{margin:6px;font-size:18px;line-height:1.6}.btn{background:#ffd86b;color:#3b2a14;border:0;border-radius:16px;padding:14px 34px;font-size:22px;font-weight:700;font-family:inherit;margin:10px;cursor:pointer}#snd{position:fixed;top:8px;left:8px;background:#fff3;border:0;color:#fff;border-radius:12px;width:42px;height:42px;font-size:20px;z-index:5}</style></head><body><div id="w"><canvas id="c"></canvas></div><button id="snd">🔊</button><div id="ov"><h1>اصطد الحاجات</h1><p>حرّك السلة بالإصبع أو الماوس أو الأسهم. اجمع الأكل وتجنب القنابل. السرعة بتزيد، وعندك ٣ قلوب.</p><p id="best"></p><button class="btn" id="go">ابدأ</button></div><script>
+const cv=document.getElementById("c"),X=cv.getContext("2d");const ov=document.getElementById("ov"),go=document.getElementById("go");
+let sound=true;const AC=new (window.AudioContext||window.webkitAudioContext)();function beep(f,d=.1,t="sine",v=.12,at=0){if(!sound)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+at);o.stop(AC.currentTime+at+d)}catch(e){}}
+document.getElementById("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"🔊":"🔇"};
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const KEY="ct_best";let best=+localStorage.getItem(KEY)||0;function showBest(){document.getElementById("best").textContent=best?"أفضل نتيجة: "+ar(best):""}showBest();
+function fit(W,H){const s=Math.min(innerWidth/W,innerHeight/H);cv.width=W;cv.height=H;cv.style.width=W*s+"px";cv.style.height=H*s+"px";return s}
+function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]||e.changedTouches[0]:e;return{x:(t.clientX-r.left)/r.width*cv.width,y:(t.clientY-r.top)/r.height*cv.height}}
+function end(score,msg){if(score>best){best=score;localStorage.setItem(KEY,best)}showBest();document.querySelector("#ov h1").textContent=msg;document.querySelector("#ov p").textContent="النتيجة: "+ar(score);go.textContent="العب تاني";ov.style.display="flex"}
+
+const W=360,H=640;fit(W,H);addEventListener("resize",()=>fit(W,H));
+const GOOD=["🥙","🍉","🧆","☕","🍯","🍊"],BAD="💣";
+let px,items,score,lives,t,spawn,run=false,keys={},tx=null,parts;
+function reset(){px=W/2;items=[];score=0;lives=3;t=0;spawn=0;parts=[];run=true}
+cv.addEventListener("pointermove",e=>{tx=pos(e).x});cv.addEventListener("pointerdown",e=>{tx=pos(e).x});
+addEventListener("keydown",e=>keys[e.key]=1);addEventListener("keyup",e=>keys[e.key]=0);
+go.onclick=()=>{AC.resume();ov.style.display="none";reset();last=performance.now();requestAnimationFrame(loop)};
+let last=0;
+function loop(n){if(!run)return;const dt=Math.min(.04,(n-last)/1000);last=n;t+=dt;
+if(keys.ArrowLeft)px-=420*dt;if(keys.ArrowRight)px+=420*dt;if(tx!==null)px+=(tx-px)*Math.min(1,dt*18);px=Math.max(40,Math.min(W-40,px));
+spawn-=dt;const lvl=1+score/60;if(spawn<=0){spawn=Math.max(.35,.9-score/400);const bad=Math.random()<Math.min(.35,.12+score/500);items.push({x:30+Math.random()*(W-60),y:-30,v:(150+Math.random()*60)*(1+score/250),e:bad?BAD:GOOD[Math.random()*GOOD.length|0],bad})}
+for(const i of items){i.y+=i.v*dt;i.r=(i.r||0)+dt;if(i.y>H-70&&i.y<H-30&&Math.abs(i.x-px)<48&&!i.done){i.done=1;if(i.bad){lives--;beep(150,.3,"sawtooth",.15);for(let k=0;k<12;k++)parts.push({x:i.x,y:i.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.8)*300,l:.5,c:"#f55"})}else{score+=10;beep(600+Math.min(score,400),.08,"triangle");for(let k=0;k<6;k++)parts.push({x:i.x,y:i.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.8)*200,l:.4,c:"#ffd86b"})}}
+else if(i.y>H+30&&!i.done){i.done=1;if(!i.bad){lives--;beep(200,.2,"square",.08)}}}
+items=items.filter(i=>!i.done&&i.y<H+40);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
+draw();if(lives<=0){run=false;[300,250,200].forEach((f,i)=>beep(f,.3,"sine",.15,i*.18));end(score,"خلصت اللعبة");return}requestAnimationFrame(loop)}
+function draw(){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0f6e73");g.addColorStop(.75,"#0a4a56");g.addColorStop(.751,"#d9a521");g.addColorStop(1,"#f3e1b3");X.fillStyle=g;X.fillRect(0,0,W,H);
+X.fillStyle="#f3e1b3";X.beginPath();X.moveTo(20,H-130);X.lineTo(90,H-230);X.lineTo(160,H-130);X.fill();X.beginPath();X.moveTo(120,H-130);X.lineTo(210,H-260);X.lineTo(300,H-130);X.fill();
+X.font="30px serif";X.textAlign="center";X.textBaseline="middle";for(const i of items){X.save();X.translate(i.x,i.y);X.rotate(Math.sin(i.r*4)*.2);X.fillText(i.e,0,0);X.restore()}
+X.fillText("🧺",px,H-52);X.font="46px serif";X.fillText("🧺",px,H-52);for(const p of parts){X.fillStyle=p.c;X.fillRect(p.x,p.y,5,5)}
+X.fillStyle="#fff";X.font="bold 24px sans-serif";X.textAlign="right";X.fillText(ar(score),W-14,26);X.textAlign="left";X.fillText("❤️".repeat(lives),14,26)}
+draw();
+window.__t={reset:()=>{reset();draw()},step:n=>{for(let i=0;i<n;i++){last=0;}},state:()=>({score,lives})};
+</script></body></html>

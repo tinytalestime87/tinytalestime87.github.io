@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>كلمة اليوم</title>
+<style>
+:root{--bg:#14213d;--bg2:#1d3160;--gold:#fca311;--ok:#2a9d5c;--mid:#e0a526;--no:#3a4466;--key:#52608f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;color:#fff;background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg));overflow:hidden}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;align-items:center;padding:8px 10px}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
+h1{margin:0;font-size:26px;color:var(--gold);letter-spacing:0}
+.ib{background:#ffffff18;border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:20px;cursor:pointer;margin-inline-start:6px}
+#msg{height:30px;font-size:17px;color:#ffe8b0;display:flex;align-items:center}
+#board{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+#grid{display:grid;grid-template-rows:repeat(6,1fr);gap:7px;direction:ltr}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;direction:rtl}
+.t{width:clamp(44px,12vh,64px);height:clamp(44px,12vh,64px);border:2px solid #4b5b8f;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,6vh,34px);font-weight:700;transition:transform .15s}
+.t.f{border-color:#9aa8d8;animation:pop .12s}
+.t.ok{background:var(--ok);border-color:var(--ok)}.t.mid{background:var(--mid);border-color:var(--mid)}.t.no{background:var(--no);border-color:var(--no)}
+.t.flip{animation:flip .5s both}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.row.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.row.win .t{animation:bounce .6s both}
+@keyframes bounce{40%{transform:translateY(-14px)}70%{transform:translateY(3px)}}
+#kb{width:100%;padding-bottom:6px;direction:rtl}
+.kr{display:flex;justify-content:center;gap:5px;margin-bottom:6px}
+.k{flex:1;max-width:44px;height:50px;border:0;border-radius:9px;background:var(--key);color:#fff;font-size:20px;font-family:inherit;cursor:pointer;padding:0}
+.k.w{max-width:70px;flex:1.6;font-size:15px;background:var(--gold);color:#14213d;font-weight:700}
+.k.ok{background:var(--ok)}.k.mid{background:var(--mid)}.k.no{background:#2a3150;color:#8e97bb}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.card{background:#1d2b53;border:2px solid var(--gold);border-radius:20px;padding:20px;width:min(88vw,380px);text-align:center;max-height:90vh;overflow:auto}
+.card h2{margin:0 0 10px;color:var(--gold)}
+.btn{background:var(--gold);color:#14213d;border:0;border-radius:14px;padding:12px 18px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;margin:5px}
+.btn.s{background:#ffffff22;color:#fff}
+.stats{display:flex;justify-content:space-around;margin:10px 0}.stats b{display:block;font-size:26px}.stats span{font-size:13px;color:#b9c3e8}
+.bars div{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:13px;direction:ltr}.bars i{display:block;height:16px;background:var(--ok);border-radius:3px;min-width:16px;text-align:center;font-style:normal;font-size:12px;padding:0 4px}
+p{line-height:1.7;margin:6px 0}
+.ex{display:flex;gap:4px;justify-content:center;direction:rtl;margin:4px}
+.ex .t{width:34px;height:34px;font-size:18px}
+</style></head><body>
+<div id="app">
+<header><div><button class="ib" id="bHelp" aria-label="مساعدة">؟</button><button class="ib" id="bStats" aria-label="إحصائيات">📊</button></div><h1>كلمة اليوم</h1><div><button class="ib" id="bSnd" aria-label="صوت">🔊</button><button class="ib" id="bNew" aria-label="لعبة جديدة">↻</button></div></header>
+<div id="msg"></div>
+<div id="board"><div id="grid"></div></div>
+<div id="kb"></div>
+</div>
+<div class="modal" id="mHelp"><div class="card"><h2>طريقة اللعب</h2><p>خمّن الكلمة من ٥ حروف في ٦ محاولات. بعد كل محاولة تتلوّن الحروف:</p>
+<div class="ex"><div class="t ok">م</div><div class="t no">د</div><div class="t no">ر</div><div class="t no">س</div><div class="t no">ة</div></div><p>أخضر: الحرف صح ومكانه صح</p>
+<div class="ex"><div class="t mid">م</div></div><p>أصفر: الحرف موجود في مكان تاني</p>
+<div class="ex"><div class="t no">م</div></div><p>رمادي: الحرف مش في الكلمة</p>
+<p>كلمة جديدة كل يوم. الهمزات (أ إ آ) والألف المقصورة (ى) بتتعامل زي (ا) و(ي).</p><button class="btn" data-close>يلا نلعب</button></div></div>
+<div class="modal" id="mStats"><div class="card"><h2 id="sTitle">إحصائياتك</h2><div class="stats"><div><b id="sP">0</b><span>لعبت</span></div><div><b id="sW">0%</b><span>فوز</span></div><div><b id="sS">0</b><span>سلسلة</span></div><div><b id="sB">0</b><span>أفضل سلسلة</span></div></div><div class="bars" id="bars"></div><p id="sAns"></p><button class="btn" id="bShare">مشاركة النتيجة</button><button class="btn s" id="bRand">كلمة عشوائية</button><button class="btn s" data-close>إغلاق</button><p id="cd" style="font-size:13px;color:#b9c3e8"></p></div></div>
+<script>
+const WORDS=["مدرسة", "مكتبة", "حديقة", "سيارة", "نافذة", "مفتاح", "مصباح", "مدينة", "جميلة", "كبيرة", "صغيرة", "دجاجة", "فراشة", "حمامة", "عصفور", "زرافة", "غزالة", "تمساح", "تفاحة", "بطاطس", "طماطم", "فطيرة", "طعمية", "فلافل", "كنافة", "قطايف", "صحراء", "بحيرة", "عائلة", "صديقة", "معلمة", "طبيبة", "مهندس", "مزارع", "سباحة", "رياضة", "سعادة", "حكاية", "رسالة", "بطولة", "جائزة", "خريطة", "سفينة", "دراجة", "ميدان", "حاسوب", "طابعة", "سماعة", "ثلاجة", "غسالة", "مروحة", "وسادة", "خزانة", "طاولة", "سجادة", "ستارة", "صابون", "فرشاة", "معجون", "منشفة", "حقيبة", "محفظة", "نظارة", "فستان", "عباءة", "جلباب", "قلادة", "فانوس", "رمضان", "سبانخ", "بامية", "شوربة", "جاموس", "ببغاء", "نعامة", "دلفين", "سنجاب", "ينسون", "كركدي", "عطارد", "ياقوت", "لؤلؤة", "زمردة", "طائرة", "بطيخة", "مصرية", "فرعون", "سينما", "اغنية", "مطربة", "اسوان", "سيناء", "دمياط", "اهرام", "صندوق", "بوابة", "مئذنة", "مقلاة", "ملعقة", "فنجان", "ابريق", "مسمار", "مطرقة", "منشار", "سلالم"];
+const NORM=s=>s.replace(/[أإآ]/g,'ا').replace(/ى/g,'ي');
+const ROWS=['ضصثقفغعهخحجد','شسيبلاتنمكط','ئءؤرىةوزظذ'];
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// date in Cairo
+function today(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());return p}
+function dayNum(){const [y,m,d]=today().split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)}
+function dailyWord(){const n=dayNum();return WORDS[(n*37+11)%WORDS.length]}
+let stats=LS('wd_stats')||{p:0,w:0,s:0,b:0,d:[0,0,0,0,0,0]};
+let sound=LS('wd_snd')!==false;
+let mode='daily',answer,guesses,cur,over,busy=false,kst={};
+const $=s=>document.querySelector(s);
+let AC;function beep(f,d=.1,t='sine',v=.15,at=0){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+at);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+at);o.stop(AC.currentTime+at+d)}catch(e){}}
+const sTap=()=>beep(520,.05,'triangle'),sErr=()=>{beep(180,.18,'sawtooth',.1)},sWin=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.25,'triangle',.15,i*.12)),sLose=()=>[300,250,200].forEach((f,i)=>beep(f,.3,'sine',.15,i*.18)),sRev=i=>beep(400+i*60,.08,'triangle',.08);
+function mk(){const g=$('#grid');g.innerHTML='';for(let r=0;r<6;r++){const row=document.createElement('div');row.className='row';for(let c=0;c<5;c++){const t=document.createElement('div');t.className='t';row.appendChild(t)}g.appendChild(row)}
+const kb=$('#kb');kb.innerHTML='';ROWS.forEach((r,i)=>{const d=document.createElement('div');d.className='kr';if(i==2){d.appendChild(key('⏎','Enter','w'))}[...r].forEach(ch=>{if(ch==='ى')return;d.appendChild(key(ch,ch))});if(i==2){d.appendChild(key('⌫','Back','w'))}kb.appendChild(d)})}
+function key(label,v,cls=''){const b=document.createElement('button');b.className='k '+cls;b.textContent=label;b.dataset.k=v;b.onclick=()=>press(v);return b}
+function msg(t,ms=1800){$('#msg').textContent=t;if(ms)setTimeout(()=>{if($('#msg').textContent===t)$('#msg').textContent=''},ms)}
+function start(m){mode=m;answer=m==='daily'?dailyWord():WORDS[Math.floor(Math.random()*WORDS.length)];guesses=[];cur='';over=false;kst={};mk();
+if(m==='daily'){const s=LS('wd_day');if(s&&s.date===today()){guesses=s.g;over=s.over;guesses.forEach((g,i)=>paint(i,g,false));updKb();if(over){setTimeout(()=>showStats(),300)}}}
+else msg('كلمة عشوائية، بدون حساب في الإحصائيات')}
+function tile(r,c){return $('#grid').children[r].children[c]}
+function score(g,a){const res=Array(5).fill('no'),used=Array(5).fill(false);for(let i=0;i<5;i++)if(g[i]===a[i]){res[i]='ok';used[i]=true}for(let i=0;i<5;i++){if(res[i]==='ok')continue;for(let j=0;j<5;j++)if(!used[j]&&g[i]===a[j]){res[i]='mid';used[j]=true;break}}return res}
+function paint(r,g,anim){const sc=score(g,answer);for(let i=0;i<5;i++){const t=tile(r,i);t.textContent=g[i];const apply=()=>{t.classList.add(sc[i]);rank(g[i],sc[i])};if(anim){t.classList.add('flip');t.style.animationDelay=i*.3+'s';setTimeout(()=>sRev(i),i*300+250);setTimeout(apply,i*300+250)}else apply()}updKbDelay(anim?1700:0);return sc}
+function rank(ch,s){const o={no:0,mid:1,ok:2};if(kst[ch]===undefined||o[s]>o[kst[ch]])kst[ch]=s}
+function updKbDelay(ms){setTimeout(updKb,ms)}
+function updKb(){document.querySelectorAll('.k').forEach(b=>{b.classList.remove('ok','mid','no');if(kst[b.dataset.k])b.classList.add(kst[b.dataset.k])})}
+function press(v){if(over||busy)return;if(v==='Enter')return submit();if(v==='Back'){cur=cur.slice(0,-1);draw();return sTap()}if(cur.length<5){cur+=NORM(v);draw();sTap()}}
+function draw(){const r=guesses.length;for(let i=0;i<5;i++){const t=tile(r,i);t.textContent=cur[i]||'';t.classList.toggle('f',!!cur[i])}}
+function submit(){const r=guesses.length;if(cur.length<5){shake(r);msg('الكلمة لازم تكون ٥ حروف');return sErr()}
+const g=cur;guesses.push(g);busy=true;const sc=paint(r,g,true);cur='';
+setTimeout(()=>{busy=false;const win=sc.every(x=>x==='ok');if(win){over=true;document.querySelectorAll('.row')[r].classList.add('win');msg(['عبقري! 🤩','ممتاز! 🎉','برافو! 👏','حلو! 👍','كويس! 🙂','في آخر لحظة! 😅'][r],0);sWin()}else if(guesses.length===6){over=true;msg('الكلمة كانت: '+answer,0);sLose()}
+if(mode==='daily'){SV('wd_day',{date:today(),g:guesses,over});if(over){stats.p++;if(win){stats.w++;stats.s++;stats.d[r]++;stats.b=Math.max(stats.b,stats.s)}else stats.s=0;SV('wd_stats',stats)}}
+if(over)setTimeout(showStats,1500)},5*300+400)}
+function shake(r){const e=$('#grid').children[r];e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function showStats(){$('#sP').textContent=stats.p;$('#sW').textContent=stats.p?Math.round(stats.w/stats.p*100)+'%':'0%';$('#sS').textContent=stats.s;$('#sB').textContent=stats.b;
+const mx=Math.max(1,...stats.d);$('#bars').innerHTML=stats.d.map((n,i)=>`<div>${i+1}<i style="width:${n/mx*90+5}%">${n}</i></div>`).join('');
+$('#sAns').textContent=over?('الكلمة: '+answer):'';$('#bShare').style.display=over?'':'none';$('#mStats').classList.add('on');tick()}
+function tick(){if(!$('#mStats').classList.contains('on'))return;const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'}));const t=new Date(n);t.setHours(24,0,0,0);const s=Math.floor((t-n)/1000);$('#cd').textContent='الكلمة الجاية بعد '+String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');setTimeout(tick,1000)}
+$('#bShare').onclick=async()=>{const e={ok:'🟩',mid:'🟨',no:'⬛'};const body=guesses.map(g=>score(g,answer).map(x=>e[x]).join('')).join('\n');const won=guesses.length&&guesses[guesses.length-1]===answer;const txt=`كلمة اليوم ${won?guesses.length:'X'}/6\n${body}`;try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);msg('تم النسخ')}}catch(e){}};
+$('#bRand').onclick=()=>{$('#mStats').classList.remove('on');start('random')};
+$('#bNew').onclick=()=>start('random');
+$('#bHelp').onclick=()=>$('#mHelp').classList.add('on');$('#bStats').onclick=()=>showStats();
+$('#bSnd').onclick=()=>{sound=!sound;SV('wd_snd',sound);$('#bSnd').textContent=sound?'🔊':'🔇'};$('#bSnd').textContent=sound?'🔊':'🔇';
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Enter')press('Enter');else if(e.key==='Backspace')press('Back');else if(/^[\u0621-\u064A]$/.test(e.key))press(e.key)});
+if(!LS('wd_seen')){SV('wd_seen',1);$('#mHelp').classList.add('on')}
+start(location.hash==='#random'?'random':'daily');
+window.__t={press,submit,get answer(){return answer},WORDS};
+</script></body></html>
