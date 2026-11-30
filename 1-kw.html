@@ -214,6 +214,7 @@ html[data-theme=light] .t.no{color:#fff}
   <button class="btn s" id="bInstall" style="display:none">ثبّت اللعبة على الموبايل</button>
   <button class="btn s" id="bTut">شرح طريقة اللعب</button>
   <p class="sub" style="text-align:center">قائمة الكلمات: من ترجمات مفتوحة المصدر (OpenSubtitles، CC BY-SA)</p>
+  <p class="sub" style="text-align:center"><a href="2-privacy.html" target="_blank" rel="noopener" style="color:#ffc24d">سياسة الخصوصية</a></p>
   <p class="sub" style="text-align:center;margin:8px 0">الإصدار: <b id="verTxt"></b></p>
   <button class="btn" data-close>تمام</button>
 </div></div>
@@ -429,7 +430,7 @@ $$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.
 $$("#home .hbtn").forEach(b=>b.addEventListener("pointerdown",()=>{}));
 document.querySelector("header .logo").style.cursor="pointer";document.querySelector("header .logo").onclick=()=>{Snd.ui();openHome(true)};
 if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");openHome()}
-var KW_VER="r17-20261130-1515";
+var KW_VER="r18-20261130-1535";
 (function(){var q=document.createElement("div");q.id="errBar";q.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;direction:ltr;display:none;word-break:break-all";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(q)});window.addEventListener("error",function(e){q.style.display="block";q.textContent="ERR "+KW_VER+": "+(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")});})();
 function kwRefresh(){var done=function(){location.replace(location.pathname+"?v="+Date.now()+location.hash)};try{var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(done,done)}catch(e){done()}}
 var _fx=document.getElementById("bFxTest");if(_fx)_fx.onclick=function(){try{Snd.resume()}catch(e){}closeM($("#mSet"));var st="صوت: "+(cfg.snd?"شغال":"مقفول")+" | اهتزاز: "+(cfg.vib?"شغال":"مقفول")+(reduce?" | حركة مخففة":"");toast("تجربة الفوز... "+st,3000);Snd.win();confetti();buzz([20,40,20,40,60]);setTimeout(function(){toast("تجربة الخسارة...",2500);Snd.lose();loseFx();buzz([70,60,40])},3600)};document.getElementById("bHome").onclick=function(){Snd.ui();openHome(true)};document.getElementById("hBack").onclick=function(){Snd.ui();closeHome();enterGame()};document.getElementById("verTxt").textContent=KW_VER;
