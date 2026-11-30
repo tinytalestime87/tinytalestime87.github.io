@@ -60,7 +60,7 @@ html[data-kbs=gold] .k.ok:not(.w){background:linear-gradient(180deg,#43d48a,#1f8
 #home .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:380px}
 #home .hbtn{border:0;border-radius:20px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:inherit;box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s}
 #home .hbtn:active{transform:scale(.96)}#home .hbtn b{font-size:19px}#home .hbtn span{font-size:12px;opacity:.85}#home .hbtn i{font-style:normal;font-size:28px}
-#home .hbtn.w{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;padding:20px}
+#home .hbtn.sm{padding:12px 6px;gap:2px}#home .hbtn.sm b{font-size:16px}#home .hbtn.sm i{font-size:24px}#home .hbtn.sm:only-of-type{}#home .hbtn.w{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;padding:20px}
 #home .hstat{margin-top:16px;font-size:13px;opacity:.75;text-align:center}
 .tabs{display:none!important}#bHome svg{width:22px;height:22px}
 @media (orientation:landscape) and (max-height:560px){
@@ -167,11 +167,12 @@ html[data-theme=light] .t.no{color:#fff}
  <div class="hplayer"><div class="hav" id="hAv">ك</div><input class="hname" id="hName" maxlength="14" placeholder="اكتب اسمك (اختياري)" autocomplete="off" aria-label="اسم اللاعب"></div>
  <div class="hcols" id="hCols"></div>
  <div class="hgrid">
+  <button class="hbtn sm" id="bInvite2" style="background:linear-gradient(135deg,#6a4bd6,#4a2fa0)"><i>📤</i><b>شارك اللعبة</b></button>
+  <button class="hbtn sm" id="bInst" style="display:none;background:linear-gradient(135deg,#e0527a,#a8325a)"><i>📲</i><b>ثبّت على الموبايل</b></button>
   <button class="hbtn w" data-go="daily" style="background:linear-gradient(135deg,#f5a21a,#e0701a)"><i>☀️</i><div><b>كلمة اليوم</b><br><span>كلمة واحدة لكل اللاعبين كل يوم</span></div></button>
   <button class="hbtn" data-go="practice" style="background:linear-gradient(135deg,#2fa866,#1d7d4d)"><i>🎲</i><b>لعب حر</b><span>كلمات من غير حدود</span></button>
   <button class="hbtn" data-go="levels" style="background:linear-gradient(135deg,#7b5cd6,#4b3aa8)"><i>🪜</i><b>مستويات</b><span>٣ لـ٧ حروف، أصعب وأصعب</span></button>
   <button class="hbtn w" data-go="challenge" style="background:linear-gradient(135deg,#2aa7c9,#1a6f9c)"><i>🤝</i><div><b>تحدي صاحبك</b><br><span>بلينك أو على نفس الموبايل</span></div></button>
-  <button class="hbtn w" id="bInvite2" style="background:linear-gradient(135deg,#6a4bd6,#4a2fa0)"><i>📤</i><div><b>شارك اللعبة</b><br><span>ابعت اللينك لصحابك</span></div></button>
  </div>
  <button class="hbtn w" id="hBack" style="display:none;margin-top:12px;background:rgba(255,255,255,.12);max-width:380px;width:100%;padding:12px"><b>▶ كمّل اللعبة</b></button>
  <p class="hstat" id="hStat"></p>
@@ -202,6 +203,12 @@ html[data-theme=light] .t.no{color:#fff}
 </div></div>
 
 <div class="overlay" id="mLv" role="dialog" aria-modal="true" aria-label="المستويات"><div class="sheet"><h2>المستويات</h2><p class="sub" style="text-align:center;margin:0 0 8px">كل مستوى أصعب: كلمات من ٣ لـ٧ حروف</p><div id="lvGrid"></div><button class="btn s" id="lvClose">إغلاق</button></div></div>
+<div class="overlay" id="mInst" role="dialog" aria-modal="true" aria-label="تثبيت اللعبة"><div class="sheet">
+  <h2>ثبّت اللعبة على موبايلك</h2>
+  <p id="instTxt" style="line-height:2;text-align:center"></p>
+  <button class="btn s" data-close>تمام</button>
+</div></div>
+
 <div class="overlay" id="mSet" role="dialog" aria-modal="true" aria-label="الإعدادات"><div class="sheet">
   <h2>الإعدادات</h2>
   <div class="set"><label for="swSnd">المؤثرات الصوتية</label><button class="sw" id="swSnd" role="switch" aria-checked="true"></button></div>
@@ -416,7 +423,17 @@ let hs=0;function showHelp(){hs=0;helpSlide();openM("#mHelp")}
 function helpSlide(){$$("#mHelp .slide").forEach((s,i)=>s.classList.toggle("on",i===hs));$$("#mHelp .dots i").forEach((d,i)=>d.classList.toggle("on",i===hs));$("#hNext").textContent=hs===2?"يلا نلعب":"التالي"}
 $("#hNext").onclick=()=>{Snd.ui();if(hs<2){hs++;helpSlide()}else{closeM($("#mHelp"));LS.set("kw_seen",1)}};$("#hSkip").onclick=()=>{closeM($("#mHelp"));LS.set("kw_seen",1)};
 $("#bTut").onclick=()=>{closeM($("#mSet"));showHelp()};
-let dip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("#bInstall").style.display=""});$("#bInstall").onclick=async()=>{if(dip){dip.prompt();dip=null;$("#bInstall").style.display="none"}};
+let dip;const kwApp=(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true);const kwFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+function kwInstalled(){$("#bInst").style.display="none";$("#bInvite2").style.gridColumn="1/-1";$("#bInstall").style.display="none"}
+if(!kwApp&&!kwFrame)$("#bInst").style.display="";else $("#bInvite2").style.gridColumn="1/-1";
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(!kwApp)$("#bInstall").style.display=""});
+addEventListener("appinstalled",kwInstalled);
+async function kwInstall(){
+ if(dip){try{dip.prompt();const r=await dip.userChoice;dip=null;if(r&&r.outcome==="accepted")kwInstalled();return}catch(e){}}
+ const ua=navigator.userAgent||"";const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ $("#instTxt").innerHTML=ios?"في آيفون: افتح اللعبة من <b>Safari</b>، دوس على زرار المشاركة (المربع اللي فيه سهم)، وبعدين اختار <b>إضافة إلى الشاشة الرئيسية</b>.":"في أندرويد: افتح اللعبة من <b>Chrome</b>، دوس على النقط التلاتة فوق، وبعدين اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.<br><span style='font-size:13px;opacity:.75'>لو اللعبة مفتوحة جوه تطبيق تاني (فيسبوك مثلا) افتحها في المتصفح الأول.</span>";
+ openM("#mInst")}
+$("#bInst").onclick=kwInstall;$("#bInstall").onclick=kwInstall;
 $("#inGo").onclick=()=>{closeM($("#mIntro"));enterGame();start("challenge",chalWord)};$("#inNo").onclick=()=>{closeM($("#mIntro"));history.replaceState(null,"",location.pathname);start("daily")};
 addEventListener("resize",()=>{sizeBoard();fit()});addEventListener("orientationchange",()=>setTimeout(sizeBoard,200));
 $("#mChal .btn.s").addEventListener("click",()=>{if(mode!=="challenge"&&!over){}});
@@ -441,7 +458,7 @@ $$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.
 $$("#home .hbtn").forEach(b=>b.addEventListener("pointerdown",()=>{}));
 document.querySelector("header .logo").style.cursor="pointer";document.querySelector("header .logo").onclick=()=>{Snd.ui();openHome(true)};
 if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");openHome()}
-var KW_VER="r19-20261130-1720";
+var KW_VER="r20-20261130-1735";
 (function(){var q=document.createElement("div");q.id="errBar";q.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;direction:ltr;display:none;word-break:break-all";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(q)});window.addEventListener("error",function(e){q.style.display="block";q.textContent="ERR "+KW_VER+": "+(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")});})();
 function kwRefresh(){var done=function(){location.replace(location.pathname+"?v="+Date.now()+location.hash)};try{var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(done,done)}catch(e){done()}}
 var _fx=document.getElementById("bFxTest");if(_fx)_fx.onclick=function(){try{Snd.resume()}catch(e){}closeM($("#mSet"));var st="صوت: "+(cfg.snd?"شغال":"مقفول")+" | اهتزاز: "+(cfg.vib?"شغال":"مقفول")+(reduce?" | حركة مخففة":"");toast("تجربة الفوز... "+st,3000);Snd.win();confetti();buzz([20,40,20,40,60]);setTimeout(function(){toast("تجربة الخسارة...",2500);Snd.lose();loseFx();buzz([70,60,40])},3600)};document.getElementById("bHome").onclick=function(){Snd.ui();openHome(true)};document.getElementById("hBack").onclick=function(){Snd.ui();closeHome();enterGame()};document.getElementById("verTxt").textContent=KW_VER;
