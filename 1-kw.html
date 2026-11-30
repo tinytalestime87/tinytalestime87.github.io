@@ -237,8 +237,8 @@ const Snd=(()=>{let ctx,master,sfx,mus,verb,noiseBuf,musTimer=null,nextT=0,step=
   ui(){if(!on())return;const t=ctx.currentTime;tone(660,t,.08,"triangle",.1)},
   err(){if(!on())return;const t=ctx.currentTime;tone(130,t,.12,"sawtooth",.1);tone(110,t+.1,.16,"sawtooth",.1)},
   reveal(i,st){if(!on())return;const t=ctx.currentTime;if(st==="ok"){pluck(hz(7+i),t,.3,sfx,true)}else if(st==="mid"){pluck(hz(3+i),t,.22,sfx,true)}else{tone(120+i*6,t,.12,"sine",.12);tick(t,.2,900)}},
-  win(){if(!on())return;const t=ctx.currentTime;[0,2,4,5,7,9,11].forEach((n,i)=>pluck(hz(n+5),t+i*.09,.28,sfx,true));tone(hz(0),t,1.2,"sine",.12);tone(hz(4),t+.1,1.2,"sine",.08);for(let i=0;i<6;i++)tick(t+.5+i*.07,.15,5000+i*300)},
-  lose(){if(!on())return;const t=ctx.currentTime;[7,5,4,0].forEach((n,i)=>pluck(hz(n),t+i*.2,.22,sfx,true));tone(hz(-5),t,1.2,"sine",.1)},
+  win(){if(!on())return;const t=ctx.currentTime;[0,2,4,7,9,11,14].forEach((n,i)=>pluck(hz(n+5),t+i*.075,.26,sfx,true));[[0,2,4],[3,5,7]].forEach((ch,j)=>ch.forEach(n=>{tone(hz(n+5),t+.55+j*.28,1.4,"triangle",.07,sfx,true)}));tone(hz(-7),t,1.0,"sine",.2);tone(hz(5),t+.55,1.6,"sine",.1,sfx,true);for(let i=0;i<9;i++){const tt=t+.5+i*.06;pluck(hz(9+(i*2)%7+5),tt,.07,sfx,true);tick(tt,.1,6000+i*260)}},
+  lose(){if(!on())return;const t=ctx.currentTime;[7,3,0,-5].forEach((n,i)=>{pluck(hz(n),t+i*.28,.2,sfx,true);tone(hz(n-7),t+i*.28,.5,"sine",.06,sfx,true)});tone(hz(-9),t+.9,1.4,"sine",.14,sfx,true);tone(hz(-5),t+.9,1.4,"sine",.05,sfx,true)},
   music(onoff){init();if(!ctx)return;resume();mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(onoff?.35:0,ctx.currentTime,.4);
    if(onoff&&!musTimer){nextT=ctx.currentTime+.2;step=0;let idx=5;
     const t0=ctx.currentTime;dr=[hz(-5),hz(2-5)].map(f=>{const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();o.type="sawtooth";o.frequency.value=f;lp.type="lowpass";lp.frequency.value=380;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.035,t0+3);o.connect(lp);lp.connect(g);g.connect(mus);o.start(t0);return {o,g}});
@@ -254,8 +254,24 @@ document.addEventListener("visibilitychange",()=>{document.hidden?Snd.pause():Sn
 /* ---------- confetti ---------- */
 const fx=$("#fx"),fc=fx.getContext("2d");let parts=[],raf=0;
 function fit(){const r=devicePixelRatio||1;fx.width=innerWidth*r;fx.height=innerHeight*r;fc.setTransform(r,0,0,r,0,0)}
-function confetti(){if(reduce)return;fit();const cols=["#ffd36b","#f08a00","#2fa866","#3ec6d6","#ff6b8b","#ffffff"];for(let i=0;i<110;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6,vr:(Math.random()-.5)*.4,s:5+Math.random()*7,c:cols[i%cols.length],l:1});if(!raf)raf=requestAnimationFrame(loop)}
-let lastT=0;function loop(t){const dt=Math.min(2,(t-lastT)/16.7||1);lastT=t;fc.clearRect(0,0,innerWidth,innerHeight);parts.forEach(p=>{p.vy+=.35*dt;p.vx*=.995;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.l-=.0075*dt;fc.save();fc.globalAlpha=Math.max(0,p.l);fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fc.restore()});parts=parts.filter(p=>p.l>0&&p.y<innerHeight+20);if(parts.length)raf=requestAnimationFrame(loop);else{raf=0;fc.clearRect(0,0,innerWidth,innerHeight)}}
+const mob=innerWidth<700;
+function confetti(){if(reduce)return;fit();const cols=["#ffd36b","#f08a00","#2fa866","#3ec6d6","#ff6b8b","#ffffff","#b388ff"];const W=innerWidth,H=innerHeight;
+ const add=(x,y,ang,spd,n,kind)=>{for(let i=0;i<n;i++){const a=ang+(Math.random()-.5)*.7,v=spd*(.55+Math.random()*.6);parts.push({k:kind||["r","r","c","s","t"][i%5],x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*.45,s:5+Math.random()*7,c:cols[(Math.random()*cols.length)|0],l:1,d:.0045+Math.random()*.004,g:.32,w:Math.random()*6})}};
+ const n=mob?34:55;add(W*.04,H*.78,-1.1,17,n);add(W*.96,H*.78,-Math.PI+1.1,17,n);add(W/2,H*.5,-Math.PI/2,15,n,null);
+ setTimeout(()=>{add(W*.25,H*.2,Math.PI/2,6,16,"t");add(W*.75,H*.2,Math.PI/2,6,16,"t");add(W/2,H*.35,-Math.PI/2,12,22,"s")},420);
+ glow("win");ring();if(!raf)raf=requestAnimationFrame(loop)}
+function drawStar(x,y,r){fc.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=i*Math.PI/5-Math.PI/2;fc.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}fc.closePath();fc.fill()}
+let lastT=0;function loop(t){const dt=Math.min(2,(t-lastT)/16.7||1);lastT=t;fc.clearRect(0,0,innerWidth,innerHeight);
+ parts.forEach(p=>{p.vy+=p.g*dt;p.vx*=Math.pow(.985,dt);p.vy*=p.k==="t"?Math.pow(.97,dt):1;p.x+=p.vx*dt+(p.k==="t"?Math.sin(p.w+=.12*dt)*.8:0);p.y+=p.vy*dt;p.r+=p.vr*dt;p.l-=p.d*dt;
+  fc.save();fc.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;
+  if(p.k==="c"){fc.beginPath();fc.arc(0,0,p.s/2.2,0,7);fc.fill()}else if(p.k==="s"){fc.shadowColor=p.c;fc.shadowBlur=mob?0:8;drawStar(0,0,p.s*.9)}else if(p.k==="t"){fc.fillRect(-1.5,-p.s*1.3,3,p.s*2.6)}else if(p.k==="d"){fc.beginPath();fc.arc(0,0,p.s/2,0,7);fc.fill()}else{fc.scale(1,Math.abs(Math.cos(p.r*1.7))*.8+.2);fc.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66)}
+  fc.restore()});
+ parts=parts.filter(p=>p.l>0&&p.y<innerHeight+30);if(parts.length)raf=requestAnimationFrame(loop);else{raf=0;fc.clearRect(0,0,innerWidth,innerHeight)}}
+function glow(kind){if(reduce)return;const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:14;opacity:0;background:"+(kind==="win"?"radial-gradient(circle at 50% 45%,rgba(255,211,107,.5),rgba(240,138,0,.18) 40%,transparent 70%)":"radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(20,30,70,.55) 100%)");document.body.appendChild(d);
+ d.animate(kind==="win"?[{opacity:0},{opacity:1,offset:.2},{opacity:0}]:[{opacity:0},{opacity:1,offset:.35},{opacity:.7,offset:.7},{opacity:0}],{duration:kind==="win"?1300:1800,easing:"ease-out"}).onfinish=()=>d.remove()}
+function ring(){if(reduce)return;const d=document.createElement("div");d.style.cssText="position:fixed;left:50%;top:42%;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid rgba(255,220,130,.55);pointer-events:none;z-index:14;box-shadow:0 0 24px rgba(255,200,80,.8)";document.body.appendChild(d);d.animate([{transform:"scale(.2)",opacity:1},{transform:"scale(14)",opacity:0}],{duration:900,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}
+function loseFx(){if(reduce)return;fit();const W=innerWidth,H=innerHeight;for(let i=0;i<(mob?22:34);i++)parts.push({k:"d",x:Math.random()*W,y:-10-Math.random()*H*.3,vx:(Math.random()-.5)*.6,vy:1+Math.random()*1.6,r:0,vr:0,s:3+Math.random()*4,c:["#7d93c9","#9fb2de","#5f73a8"][i%3],l:1,d:.006,g:.01,w:0});glow("lose");
+ try{gridEl.animate([{transform:"translateY(0)"},{transform:"translateY(5px)",offset:.4},{transform:"translateY(0)"}],{duration:700,easing:"ease-in-out"})}catch(e){}if(!raf)raf=requestAnimationFrame(loop)}
 /* ---------- game ---------- */
 const ROWS=["ضصثقفغعهخحج","شسيبلاتنمكط","ذءؤرىةوزظد"];
 const TRIES={easy:7,normal:6,hard:5};const DNAME={easy:"سهل",normal:"عادي",hard:"صعب"};let maxT=6,curD="normal",hlog=[],WL=5,lvN=1;const HELPS={easy:3,normal:2,hard:1};let mode="daily",answer="",guesses=[],cur="",over=false,busy=false,kst={},chalWord=null,dayN=0;
@@ -306,7 +322,7 @@ function submit(){const r=guesses.length;if(cur.length<WL){shake(r);toast("ال�
  if(curD==="hard"){for(const pg of guesses){const ps=score(pg,answer);for(let i=0;i<WL;i++){if(ps[i]==="ok"&&g[i]!==pg[i]){shake(r);toast("وضع صعب: الحرف "+pg[i]+" لازم يفضل مكانه");return}if(ps[i]==="mid"&&!g.includes(pg[i])){shake(r);toast("وضع صعب: لازم تستخدم الحرف "+pg[i]);return}}}}guesses.push(g);cur="";busy=true;const sc=paint(r,g,true);say("المحاولة "+ar(r+1)+": "+g);
  setTimeout(()=>{busy=false;const win=sc.every(x=>x==="ok");
   if(win){over=true;const row=gridEl.children[r];[...row.children].forEach((t,i)=>{if(!reduce)t.animate([{transform:"translateY(0)"},{transform:"translateY(-16px)"},{transform:"translateY(2px)"},{transform:"translateY(0)"}],{duration:650,delay:i*90,easing:"ease-out"})});toast(["عبقري! 🤩","ممتاز! 🎉","برافو! 👏","حلو! 👍","كويس! 🙂","في آخر لحظة! 😅","بالعافية! 😮‍💨"][Math.min(r,6)],0);Snd.win();confetti();buzz([20,40,20,40,60]);say("مبروك، الكلمة صح")}
-  else if(guesses.length===maxT){over=true;toast("الكلمة كانت: "+answer,0);Snd.lose();say("خلصت المحاولات. الكلمة كانت "+answer)}
+  else if(guesses.length===maxT){over=true;toast("الكلمة كانت: "+answer,0);Snd.lose();loseFx();buzz([70,60,40]);say("خلصت المحاولات. الكلمة كانت "+answer)}
   if(mode==="levels"&&over&&win){const p=lvProg();p.done[lvN]=Math.max(p.done[lvN]||0,1);p.unlocked=Math.max(p.unlocked,Math.min(LSEQ.length,lvN+1));LS.set("kw_lv",p)}
   if(mode==="daily"){LS.set("kw_day",{n:dayN,g:guesses,over,t:curD,h:hlog});if(over){stats.p++;if(win){stats.w++;stats.s=(stats.last===dayN-1)?stats.s+1:1;stats.d[r]=(stats.d[r]||0)+1;stats.b=Math.max(stats.b,stats.s)}else stats.s=0;stats.last=dayN;LS.set("kw_stats",stats)}}
   if(over)setTimeout(showStats,win?1800:1200)},WL*280+560)}
