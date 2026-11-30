@@ -179,13 +179,15 @@ html[data-theme=light] .t.no{color:#fff}
 
 <div class="overlay" id="mChal" role="dialog" aria-modal="true" aria-label="تحدي صاحبك"><div class="sheet">
   <h2>تحدي صاحبك</h2>
-  <p class="sub" style="text-align:center">اكتب كلمة من ٥ حروف، وابعت اللينك لصاحبك.</p>
-  <input class="field" id="chIn" maxlength="5" inputmode="text" autocomplete="off" aria-label="كلمة التحدي" dir="rtl">
+  <p class="sub" style="text-align:center">اكتب كلمة سرية من ٥ حروف (مخفية وانت بتكتب). بعدها ابعت اللينك أو العب على نفس الموبايل.</p>
+  <input class="field" id="chIn" type="password" maxlength="5" inputmode="text" autocomplete="off" aria-label="كلمة التحدي" dir="rtl">
   <p id="chMsg" class="sub" style="text-align:center;min-height:24px"></p>
   <button class="btn" id="chMake">اعمل اللينك وشاركه</button>
+  <button class="btn" id="chLocal" style="background:var(--panel);color:var(--text);border:1px solid var(--line)">📱 العب على نفس الموبايل</button>
   <button class="btn s" data-close>إلغاء</button>
 </div></div>
 
+<div class="overlay" id="mHand" role="dialog" aria-modal="true" aria-label="سلّم الموبايل"><div class="sheet"><h2>📱 سلّم الموبايل</h2><p id="hoText" style="text-align:center"></p><button class="btn" id="hoGo">صاحبي جاهز، ابدأ</button></div></div>
 <div class="overlay" id="mIntro" role="dialog" aria-modal="true" aria-label="تحدي"><div class="sheet">
   <h2>صاحبك بيتحداك!</h2><p style="text-align:center">خمّن كلمته من ٥ حروف في ٦ محاولات.</p>
   <button class="btn" id="inGo">يلا نبدأ</button><button class="btn s" id="inNo">اللعبة اليومية</button>
@@ -325,6 +327,8 @@ function enc(w){const b=[];for(let i=0;i<w.length;i++){const c=w.charCodeAt(i);b
 function dec(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s),o=[];for(let i=0;i<b.length;i+=2){const hi=b.charCodeAt(i)^KEY[(i/2)%5]^((i/2)*7+3),lo=b.charCodeAt(i+1)^KEY[((i/2)+2)%5]^((i/2)*11+5);o.push(String.fromCharCode((hi<<8)|lo))}const w=o.join("");return w.length===5&&/^[ء-ي]+$/.test(w)?w:null}catch(e){return null}}
 $("#chMake").onclick=async()=>{const w=NORM($("#chIn").value.trim());if(w.length!==5||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم ٥ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
  const url=location.origin+location.pathname+"#c="+enc(vw);const txt="تحداك صاحبك في كلمة اليوم! خمّن كلمتي في ٦ محاولات:";try{if(navigator.share)await navigator.share({text:txt,url});else{await navigator.clipboard.writeText(txt+"\n"+url);$("#chMsg").textContent="تم نسخ اللينك، ابعته لصاحبك"}}catch(e){}};
+$("#chLocal").onclick=()=>{const w=NORM($("#chIn").value.trim());if(w.length!==5||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم ٥ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
+ $("#chIn").value="";closeM($("#mChal"));$("#hoText").textContent="الكلمة اتحفظت. سلّم الموبايل لصاحبك دلوقتي!";openM("#mHand");$("#hoGo").onclick=()=>{closeM($("#mHand"));start("challenge",vw)}};
 function checkHash(){const m=location.hash.match(/#c=([\w-]+)/);if(!m)return false;const w=dec(m[1]);if(!w)return false;chalWord=w;return true}
 /* ---------- wiring ---------- */
 $$(".tab").forEach(t=>t.onclick=()=>{Snd.resume();Snd.ui();const m=t.dataset.mode;if(m==="levels"){openLevels();return}if(m==="challenge"){$("#chIn").value="";$("#chMsg").textContent="";openM("#mChal")}else start(m)});
