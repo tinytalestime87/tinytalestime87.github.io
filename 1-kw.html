@@ -49,6 +49,19 @@ html[data-kbs=glass] .k.ok:not(.w){background:linear-gradient(180deg,#2fc878,#1d
 html[data-kbs=gold] .k:not(.w){background:linear-gradient(180deg,#ffe29a,#d9981a);color:#3a2700;box-shadow:0 3px 0 #8a5a00,0 5px 8px #0004;border-radius:8px}
 html[data-kbs=gold] .k.ok:not(.w){background:linear-gradient(180deg,#43d48a,#1f8f55);color:#fff;box-shadow:0 3px 0 #0f5a33}html[data-kbs=gold] .k.mid:not(.w){background:linear-gradient(180deg,#ffb35a,#d46a10);color:#fff;box-shadow:0 3px 0 #8a4000}html[data-kbs=gold] .k.no:not(.w){opacity:.4}
 #lvGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 10px;max-height:46vh;overflow:auto}.lvb{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:6px 0;display:flex;flex-direction:column;align-items:center;font-size:11px}.lvb b{font-size:18px}.lvb.done{background:var(--ok);color:#fff;border-color:var(--ok)}.lvb.lock{opacity:.35}
+#home{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;padding:max(22px,env(safe-area-inset-top)) 20px 20px;overflow:auto;background:radial-gradient(circle at 50% 0%,#24407a 0%,var(--bg,#0f1b3d) 60%);direction:rtl}
+#home.on{display:flex;animation:homeIn .45s ease-out}@keyframes homeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#home .hlogo{width:84px;height:84px;margin-top:6px;filter:drop-shadow(0 6px 18px rgba(255,170,30,.45));animation:hfloat 3.2s ease-in-out infinite}@keyframes hfloat{50%{transform:translateY(-6px)}}
+#home h1{margin:10px 0 2px;font-size:34px;color:#ffc24d}#home .hsub{margin:0 0 16px;opacity:.75;font-size:14px}
+#home .hplayer{display:flex;align-items:center;gap:10px;width:100%;max-width:380px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px}
+#home .hav{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex:none}
+#home .hname{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.25);color:inherit;font:inherit;font-size:17px;padding:6px 2px;outline:0;text-align:right}
+#home .hcols{display:flex;gap:8px;margin:10px 0 18px;justify-content:center}#home .hcols button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0}#home .hcols button[aria-pressed=true]{border-color:#fff;transform:scale(1.18)}
+#home .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:380px}
+#home .hbtn{border:0;border-radius:20px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:inherit;box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s}
+#home .hbtn:active{transform:scale(.96)}#home .hbtn b{font-size:19px}#home .hbtn span{font-size:12px;opacity:.85}#home .hbtn i{font-style:normal;font-size:28px}
+#home .hbtn.w{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;padding:20px}
+#home .hstat{margin-top:16px;font-size:13px;opacity:.75;text-align:center}
 #clueBar{width:100%;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:4px 0 0;font-size:14px;font-weight:700;color:var(--accent)}#helpRow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 6px}#helpRow .hb{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:7px 9px;font-size:13px;font-weight:700;transition:transform .12s,opacity .2s}#helpRow .hb:active{transform:scale(.94)}#helpRow .hb:disabled{opacity:.35}#hCnt{font-size:11px;color:var(--sub);min-width:46px;text-align:center}
 #board{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 #grid{display:grid;gap:var(--gap,7px);direction:ltr;perspective:900px}
@@ -134,6 +147,19 @@ html[data-theme=light] .t.no{color:#fff}
 <div id="board"><div id="grid" role="grid" aria-label="لوحة التخمين"></div></div>
 
 <div id="kb" role="group" aria-label="لوحة المفاتيح"></div>
+</div>
+<div id="home" role="dialog" aria-label="الصفحة الرئيسية">
+ <svg class="hlogo" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="url(#lg)"/><text x="32" y="46" text-anchor="middle" font-size="40" font-weight="800" fill="#1a2550" font-family="inherit">ك</text></svg>
+ <h1>كلمة اليوم</h1><p class="hsub">لعبة تخمين الكلمات بالعربي</p>
+ <div class="hplayer"><div class="hav" id="hAv">ك</div><input class="hname" id="hName" maxlength="14" placeholder="اكتب اسمك (اختياري)" autocomplete="off" aria-label="اسم اللاعب"></div>
+ <div class="hcols" id="hCols"></div>
+ <div class="hgrid">
+  <button class="hbtn w" data-go="daily" style="background:linear-gradient(135deg,#f5a21a,#e0701a)"><i>☀️</i><div><b>كلمة اليوم</b><br><span>كلمة واحدة لكل اللاعبين كل يوم</span></div></button>
+  <button class="hbtn" data-go="practice" style="background:linear-gradient(135deg,#2fa866,#1d7d4d)"><i>🎲</i><b>لعب حر</b><span>كلمات من غير حدود</span></button>
+  <button class="hbtn" data-go="levels" style="background:linear-gradient(135deg,#7b5cd6,#4b3aa8)"><i>🪜</i><b>مستويات</b><span>٣ لـ٧ حروف، أصعب وأصعب</span></button>
+  <button class="hbtn w" data-go="challenge" style="background:linear-gradient(135deg,#2aa7c9,#1a6f9c)"><i>🤝</i><div><b>تحدي صاحبك</b><br><span>بلينك أو على نفس الموبايل</span></div></button>
+ </div>
+ <p class="hstat" id="hStat"></p>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="sr" id="live" aria-live="assertive"></div>
@@ -369,7 +395,21 @@ $("#chIn").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"
 /* ---------- boot ---------- */
 applyCfg();
 if(cfg.mus){addEventListener("pointerdown",function f(){removeEventListener("pointerdown",f);Snd.music(true)},{once:true})}
-if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");if(!LS.get("kw_seen",0))showHelp()}
+
+/* ---------- home screen (device-only player profile, no real account) ---------- */
+const AVC=["#e0701a","#2fa866","#7b5cd6","#2aa7c9","#d6446f","#8a8f9c"];
+function plr(){return Object.assign({n:"",a:0},LS.get("kw_player",{}))}
+function homeRender(){const p=plr();$("#hAv").style.background=AVC[p.a];$("#hAv").textContent=(p.n.trim()[0])||"ك";$("#hName").value=p.n;
+ $("#hCols").innerHTML="";AVC.forEach((c,i)=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-pressed",i===p.a);b.setAttribute("aria-label","لون "+(i+1));b.onclick=()=>{const q=plr();q.a=i;LS.set("kw_player",q);Snd.ui();homeRender()};$("#hCols").appendChild(b)});
+ try{const st=LS.get("kw_stats",null);const lv=lvProg();const dn=Object.keys(lv.done).length;$("#hStat").textContent=(p.n.trim()?"أهلاً يا "+p.n.trim()+"! ":"")+(st&&st.p?"لعبت "+ar(st.p)+" مرة، السلسلة "+ar(st.s||0)+" يوم. ":"")+(dn?"خلّصت "+ar(dn)+" مستوى.":"")}catch(e){}}
+function openHome(){homeRender();$("#home").classList.add("on")}
+function closeHome(){$("#home").classList.remove("on")}
+$("#hName").addEventListener("input",e=>{const q=plr();q.n=e.target.value.slice(0,14);LS.set("kw_player",q);$("#hAv").textContent=(q.n.trim()[0])||"ك"});
+$("#hName").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")e.target.blur()});
+$$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.dataset.go;closeHome();const t=document.querySelector('.tab[data-mode="'+m+'"]');if(t)t.click();if(!LS.get("kw_seen",0)&&m!=="challenge"&&m!=="levels")showHelp()});
+$$("#home .hbtn").forEach(b=>b.addEventListener("pointerdown",()=>{}));
+document.querySelector("header .logo").style.cursor="pointer";document.querySelector("header .logo").onclick=()=>{Snd.ui();openHome()};
+if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");openHome()}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 window.__kw={startLevel,openLevels,press,submit,start,get answer(){return answer},ANS,DICT,enc,dec,score};
 </script>
