@@ -136,6 +136,7 @@ html[data-theme=light] .t.no{color:#fff}
 <header>
   <div class="tools">
     <button class="ib" id="bHelp" aria-label="طريقة اللعب"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.1 1-1.1 1.8M12 17h.01"/></svg></button>
+    <button class="ib" id="bInvite" aria-label="شارك اللعبة"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg></button>
     <button class="ib" id="bStats" aria-label="الإحصائيات"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
   </div>
   <div class="brand"><h1>خمّن الكلمة</h1>
@@ -170,6 +171,7 @@ html[data-theme=light] .t.no{color:#fff}
   <button class="hbtn" data-go="practice" style="background:linear-gradient(135deg,#2fa866,#1d7d4d)"><i>🎲</i><b>لعب حر</b><span>كلمات من غير حدود</span></button>
   <button class="hbtn" data-go="levels" style="background:linear-gradient(135deg,#7b5cd6,#4b3aa8)"><i>🪜</i><b>مستويات</b><span>٣ لـ٧ حروف، أصعب وأصعب</span></button>
   <button class="hbtn w" data-go="challenge" style="background:linear-gradient(135deg,#2aa7c9,#1a6f9c)"><i>🤝</i><div><b>تحدي صاحبك</b><br><span>بلينك أو على نفس الموبايل</span></div></button>
+  <button class="hbtn w" id="bInvite2" style="background:linear-gradient(135deg,#6a4bd6,#4a2fa0)"><i>📤</i><div><b>شارك اللعبة</b><br><span>ابعت اللينك لصحابك</span></div></button>
  </div>
  <button class="hbtn w" id="hBack" style="display:none;margin-top:12px;background:rgba(255,255,255,.12);max-width:380px;width:100%;padding:12px"><b>▶ كمّل اللعبة</b></button>
  <p class="hstat" id="hStat"></p>
@@ -375,7 +377,16 @@ let cdT;function showStats(){const live=(stats.last===dayNum()||stats.last===day
  const mx=Math.max(1,...stats.d);const hl=(mode==="daily"&&over&&guesses[guesses.length-1]===answer)?guesses.length-1:-1;$("#bars").innerHTML=stats.d.map((n,i)=>i<6||n>0?`<div><span>${i+1}</span><i class="${i===hl?"hl":""}" style="width:${n/mx*88+8}%">${ar(n)}</i></div>`:"").join("");
  $("#sAns").textContent=over?("الكلمة: "+answer):"";$("#bShare").style.display=over?"":"none";$("#cd").style.display=(mode==="daily"&&over)?"":"none";$("#bAgain").style.display=over?"":"none";$("#bAgain").textContent=mode==="levels"?((guesses.length&&guesses[guesses.length-1]===answer)?"المستوى الجاي":"جرّب المستوى تاني"):"كلمة جديدة (لعب حر)";openM("#mStats");tickCd()}
 function tickCd(){clearTimeout(cdT);if(!$("#mStats").classList.contains("on"))return;const n=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Cairo"}));const t=new Date(n);t.setHours(24,0,0,0);const s=Math.max(0,Math.floor((t-n)/1000));$("#cd").textContent="الكلمة الجاية بعد "+ar(String(Math.floor(s/3600)).padStart(2,"0"))+":"+ar(String(Math.floor(s%3600/60)).padStart(2,"0"))+":"+ar(String(s%60).padStart(2,"0"));cdT=setTimeout(tickCd,1000)}
-$("#bShare").onclick=async()=>{const e={ok:"🟩",mid:"🟨",no:"⬛"};const body=guesses.map(g=>score(g,answer).map(x=>e[x]).join("")).join("\n");const won=guesses[guesses.length-1]===answer;const head=mode==="daily"?`خمّن الكلمة - كلمة اليوم #${ar(dayN)}`:mode==="levels"?`كلمة اليوم · مستوى ${ar(lvN)} (${ar(WL)} حروف)`:mode==="challenge"?"حليت تحدي صاحبي":"خمّن الكلمة (لعب حر)";const txt=`${head} ${won?ar(guesses.length):"X"}/${ar(maxT)} · ${DNAME[curD]}${hlog.length?" · مساعدات "+ar(hlog.length):""}\n${body}`;const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({text:txt,url});else{await navigator.clipboard.writeText(txt+"\n"+url);toast("تم النسخ")}}catch(e){}};
+var KW_URL="https://tinytalestime87.github.io/2-word.html";
+async function kwShare(txt,url,done){
+ const full=txt+"\n"+url;
+ try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(full);done("تم النسخ، الصقه وابعته");return}catch(e){}
+ try{const t=document.createElement("textarea");t.value=full;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(t);t.select();t.setSelectionRange(0,99999);const ok=document.execCommand("copy");t.remove();if(ok){done("تم النسخ، الصقه وابعته");return}}catch(e){}
+ try{prompt("انسخ الرسالة وابعتها:",full)}catch(e){}
+}
+$("#bInvite2").onclick=$("#bInvite").onclick=()=>kwShare("جرّب لعبة خمّن الكلمة 🔤 خمّن الكلمة العربي في ٦ محاولات، كلمة جديدة كل يوم وببلاش!",KW_URL,m=>toast(m));
+$("#bShare").onclick=async()=>{const e={ok:"🟩",mid:"🟨",no:"⬛"};const body=guesses.map(g=>score(g,answer).map(x=>e[x]).join("")).join("\n");const won=guesses[guesses.length-1]===answer;const head=mode==="daily"?`خمّن الكلمة - كلمة اليوم #${ar(dayN)}`:mode==="levels"?`كلمة اليوم · مستوى ${ar(lvN)} (${ar(WL)} حروف)`:mode==="challenge"?"حليت تحدي صاحبي":"خمّن الكلمة (لعب حر)";const txt=`${head} ${won?ar(guesses.length):"X"}/${ar(maxT)} · ${DNAME[curD]}${hlog.length?" · مساعدات "+ar(hlog.length):""}\n${body}`;kwShare(txt+"\nالعب معايا:",KW_URL,m=>toast(m))};
 $("#hClue").onclick=()=>useHelp("c");$("#hReveal").onclick=()=>useHelp("r");$("#hClear").onclick=()=>useHelp("x");
 $("#lvClose").onclick=()=>closeM($("#mLv"));
 $("#bAgain").onclick=()=>{closeM($("#mStats"));if(mode==="levels"){const won=guesses.length&&guesses[guesses.length-1]===answer;startLevel(won?Math.min(LSEQ.length,lvN+1):lvN)}else start("practice")};
@@ -384,7 +395,7 @@ const KEY=[91,37,205,12,77];
 function enc(w){const b=[];for(let i=0;i<w.length;i++){const c=w.charCodeAt(i);b.push((c>>8)^KEY[i%5]^(i*7+3),(c&255)^KEY[(i+2)%5]^(i*11+5))}return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function dec(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s),o=[];for(let i=0;i<b.length;i+=2){const hi=b.charCodeAt(i)^KEY[(i/2)%5]^((i/2)*7+3),lo=b.charCodeAt(i+1)^KEY[((i/2)+2)%5]^((i/2)*11+5);o.push(String.fromCharCode((hi<<8)|lo))}const w=o.join("");return w.length>=3&&w.length<=7&&/^[ء-ي]+$/.test(w)?w:null}catch(e){return null}}
 $("#chMake").onclick=async()=>{const w=NORM($("#chIn").value.trim());if(w.length<3||w.length>7||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم من ٣ لـ٧ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
- const url=location.origin+location.pathname+"#c="+enc(vw);const txt="تحداك صاحبك في خمّن الكلمة! خمّن كلمتي ("+ar(w.length)+" حروف):";try{if(navigator.share)await navigator.share({text:txt,url});else{await navigator.clipboard.writeText(txt+"\n"+url);$("#chMsg").textContent="تم نسخ اللينك، ابعته لصاحبك"}}catch(e){}};
+ const url=KW_URL+"#c="+enc(vw);const txt="تحداك صاحبك في خمّن الكلمة! خمّن كلمتي ("+ar(w.length)+" حروف):";kwShare(txt,url,m=>{$("#chMsg").textContent=m})};
 $("#chLocal").onclick=()=>{const w=NORM($("#chIn").value.trim());if(w.length<3||w.length>7||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم من ٣ لـ٧ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
  $("#chIn").value="";closeM($("#mChal"));$("#hoText").textContent="الكلمة اتحفظت. سلّم الموبايل لصاحبك دلوقتي!";openM("#mHand");$("#hoGo").onclick=()=>{closeM($("#mHand"));chalWord=vw;enterGame();start("challenge",vw)}};
 function setIntro(){const t=$("#inTxt");if(t&&chalWord)t.textContent="خمّن كلمته من "+ar(chalWord.length)+" حروف."}
@@ -430,7 +441,7 @@ $$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.
 $$("#home .hbtn").forEach(b=>b.addEventListener("pointerdown",()=>{}));
 document.querySelector("header .logo").style.cursor="pointer";document.querySelector("header .logo").onclick=()=>{Snd.ui();openHome(true)};
 if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");openHome()}
-var KW_VER="r18-20261130-1535";
+var KW_VER="r19-20261130-1720";
 (function(){var q=document.createElement("div");q.id="errBar";q.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;direction:ltr;display:none;word-break:break-all";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(q)});window.addEventListener("error",function(e){q.style.display="block";q.textContent="ERR "+KW_VER+": "+(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")});})();
 function kwRefresh(){var done=function(){location.replace(location.pathname+"?v="+Date.now()+location.hash)};try{var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(done,done)}catch(e){done()}}
 var _fx=document.getElementById("bFxTest");if(_fx)_fx.onclick=function(){try{Snd.resume()}catch(e){}closeM($("#mSet"));var st="صوت: "+(cfg.snd?"شغال":"مقفول")+" | اهتزاز: "+(cfg.vib?"شغال":"مقفول")+(reduce?" | حركة مخففة":"");toast("تجربة الفوز... "+st,3000);Snd.win();confetti();buzz([20,40,20,40,60]);setTimeout(function(){toast("تجربة الخسارة...",2500);Snd.lose();loseFx();buzz([70,60,40])},3600)};document.getElementById("bHome").onclick=function(){Snd.ui();openHome(true)};document.getElementById("hBack").onclick=function(){Snd.ui();closeHome();enterGame()};document.getElementById("verTxt").textContent=KW_VER;
