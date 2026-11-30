@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1b3d">
 <meta name="description" content="كلمة اليوم: لعبة تخمين الكلمات بالعربي. كلمة جديدة كل يوم، تحدي أصحابك، وإحصائيات.">
 <title>كلمة اليوم</title>
@@ -19,7 +19,7 @@ html[data-theme=nile]{--bg1:#04363c;--bg2:#0b6a6f;--panel:#0a4e54;--text:#f1fff8
 html[data-palette=normal]{--ok:#2fa866;--mid:#e3a61f}
 html[data-palette=cb]{--ok:#2f80ed;--mid:#f2873a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--text);background:var(--bg1);overscroll-behavior:none}
+html,body,button{touch-action:manipulation}html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--text);background:var(--bg1);overscroll-behavior:none}
 body{background:radial-gradient(120% 80% at 50% -10%,var(--bg2),var(--bg1) 70%);position:fixed;top:0;right:0;bottom:0;left:0}
 body::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;opacity:var(--pattern);pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffd27a' stroke-width='1.2'%3E%3Cpath d='M40 6l8 14 15-6-6 15 14 8-14 8 6 15-15-6-8 14-8-14-15 6 6-15-14-8 14-8-6-15 15 6z'/%3E%3C/g%3E%3C/svg%3E");background-size:80px 80px}
 #app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px)}
@@ -220,8 +220,8 @@ html[data-theme=light] .t.no{color:#fff}
 
 <div class="overlay" id="mChal" role="dialog" aria-modal="true" aria-label="تحدي صاحبك"><div class="sheet">
   <h2>تحدي صاحبك</h2>
-  <p class="sub" style="text-align:center">اكتب كلمة سرية من ٥ حروف (مخفية وانت بتكتب). بعدها ابعت اللينك أو العب على نفس الموبايل.</p>
-  <input class="field" id="chIn" type="password" maxlength="5" inputmode="text" autocomplete="off" aria-label="كلمة التحدي" dir="rtl">
+  <p class="sub" style="text-align:center">اكتب كلمة سرية من ٣ لـ٧ حروف (مخفية وانت بتكتب). بعدها ابعت اللينك أو العب على نفس الموبايل.</p>
+  <input class="field" id="chIn" type="password" maxlength="7" inputmode="text" autocomplete="off" aria-label="كلمة التحدي" dir="rtl">
   <p id="chMsg" class="sub" style="text-align:center;min-height:24px"></p>
   <button class="btn" id="chMake">اعمل اللينك وشاركه</button>
   <button class="btn" id="chLocal" style="background:var(--panel);color:var(--text);border:1px solid var(--line)">📱 العب على نفس الموبايل</button>
@@ -230,7 +230,7 @@ html[data-theme=light] .t.no{color:#fff}
 
 <div class="overlay" id="mHand" role="dialog" aria-modal="true" aria-label="سلّم الموبايل"><div class="sheet"><h2>📱 سلّم الموبايل</h2><p id="hoText" style="text-align:center"></p><button class="btn" id="hoGo">صاحبي جاهز، ابدأ</button></div></div>
 <div class="overlay" id="mIntro" role="dialog" aria-modal="true" aria-label="تحدي"><div class="sheet">
-  <h2>صاحبك بيتحداك!</h2><p style="text-align:center">خمّن كلمته من ٥ حروف في ٦ محاولات.</p>
+  <h2>صاحبك بيتحداك!</h2><p style="text-align:center" id="inTxt">خمّن كلمته من ٥ حروف في ٦ محاولات.</p>
   <button class="btn" id="inGo">يلا نبدأ</button><button class="btn s" id="inNo">اللعبة اليومية</button>
 </div></div>
 
@@ -326,9 +326,9 @@ function say(t){$("#live").textContent="";setTimeout(()=>$("#live").textContent=
 function tile(r,c){return gridEl.children[r].children[c]}
 function score(g,a){const n=a.length,res=Array(n).fill("no"),used=Array(n).fill(false);for(let i=0;i<n;i++)if(g[i]===a[i]){res[i]="ok";used[i]=true}for(let i=0;i<n;i++){if(res[i]==="ok")continue;for(let j=0;j<n;j++)if(!used[j]&&g[i]===a[j]){res[i]="mid";used[j]=true;break}}return res}
 function pickDaily(){dayN=dayNum();return ANS[((dayN-1)%ANS.length+ANS.length)%ANS.length]}
-function start(m,word){WL=5;mode=m;busy=false;guesses=[];cur="";over=false;kst={};$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.mode===m));
+function start(m,word){WL=(m==="challenge"&&word)?word.length:5;mode=m;busy=false;guesses=[];cur="";over=false;kst={};$$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.mode===m));
  if(m==="daily")answer=pickDaily();else if(m==="challenge")answer=word;else{let w;do{w=ANS[Math.floor(Math.random()*ANS.length)]}while(w===answer);answer=w}
- {let dd=cfg.diff;if(m==="daily"){const s0=LS.get("kw_day",null);if(s0&&s0.n===dayN&&s0.g&&s0.g.length&&s0.t)dd=s0.t}curD=dd;maxT=TRIES[dd]||6}
+ {let dd=cfg.diff;if(m==="daily"){const s0=LS.get("kw_day",null);if(s0&&s0.n===dayN&&s0.g&&s0.g.length&&s0.t)dd=s0.t}curD=dd;maxT=(TRIES[dd]||6)+(WL===7?1:0)}
  hlog=[];build();updKb();sizeBoard();
  if(m==="daily"){const s=LS.get("kw_day",null);if(s&&s.n===dayN){s.g.forEach((g,i)=>paint(i,g,false));guesses=s.g.slice();over=s.over;if(s.h){hlog=[];s.h.forEach(x=>applyHelp(x,false))}updKb();if(over)setTimeout(()=>{if(!$("#home").classList.contains("on"))showStats()},400)}}
  if(m==="practice")toast("لعب حر: مش بيتحسب في الإحصائيات",2200);
@@ -355,7 +355,7 @@ function rank(ch,s){const o={no:0,mid:1,ok:2};if(kst[ch]===undefined||o[s]>o[kst
 function updKb(){$$(".k").forEach(b=>{b.classList.remove("ok","mid","no");if(kst[b.dataset.k])b.classList.add(kst[b.dataset.k])})}
 function press(v){Snd.resume();if(over||busy)return;if(v==="Enter")return submit();if(v==="Back"){if(cur.length){cur=cur.slice(0,-1);draw();Snd.del();buzz(8)}return}if(cur.length<WL){cur+=NORM(v);draw(true);Snd.key();buzz(8)}}
 function draw(pop){const r=guesses.length;for(let i=0;i<WL;i++){const t=tile(r,i);t.textContent=cur[i]||"";t.classList.toggle("f",!!cur[i]);t.setAttribute("aria-label",cur[i]||"فاضي")}if(pop&&!reduce&&cur.length){tile(r,cur.length-1).animate([{transform:"scale(1)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:140,easing:"ease-out"})}}
-function validWord(w){const DD=(WL===5||mode!=="levels")?DICT:(LVD[WL]||DICT);if(DD.has(w))return w;const alt=w.endsWith("ة")?w.slice(0,-1)+"ه":w.endsWith("ه")?w.slice(0,-1)+"ة":null;return alt&&DD.has(alt)?alt:null}
+function validWord(w){const DD=w.length===5?DICT:(LVD[w.length]||DICT);if(DD.has(w))return w;const alt=w.endsWith("ة")?w.slice(0,-1)+"ه":w.endsWith("ه")?w.slice(0,-1)+"ة":null;return alt&&DD.has(alt)?alt:null}
 function shake(r){const e=gridEl.children[r];e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");Snd.err();buzz([30,40,30])}
 function submit(){const r=guesses.length;if(cur.length<WL){shake(r);toast("الكلمة لازم تكون "+ar(WL)+" حروف");return}
  let g=cur;const vw=validWord(g);if(!vw){shake(r);toast("الكلمة دي مش في القاموس");return}
@@ -381,18 +381,19 @@ $("#bAgain").onclick=()=>{closeM($("#mStats"));if(mode==="levels"){const won=gue
 /* ---------- challenge ---------- */
 const KEY=[91,37,205,12,77];
 function enc(w){const b=[];for(let i=0;i<w.length;i++){const c=w.charCodeAt(i);b.push((c>>8)^KEY[i%5]^(i*7+3),(c&255)^KEY[(i+2)%5]^(i*11+5))}return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function dec(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s),o=[];for(let i=0;i<b.length;i+=2){const hi=b.charCodeAt(i)^KEY[(i/2)%5]^((i/2)*7+3),lo=b.charCodeAt(i+1)^KEY[((i/2)+2)%5]^((i/2)*11+5);o.push(String.fromCharCode((hi<<8)|lo))}const w=o.join("");return w.length===5&&/^[ء-ي]+$/.test(w)?w:null}catch(e){return null}}
-$("#chMake").onclick=async()=>{const w=NORM($("#chIn").value.trim());if(w.length!==5||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم ٥ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
- const url=location.origin+location.pathname+"#c="+enc(vw);const txt="تحداك صاحبك في كلمة اليوم! خمّن كلمتي في ٦ محاولات:";try{if(navigator.share)await navigator.share({text:txt,url});else{await navigator.clipboard.writeText(txt+"\n"+url);$("#chMsg").textContent="تم نسخ اللينك، ابعته لصاحبك"}}catch(e){}};
-$("#chLocal").onclick=()=>{const w=NORM($("#chIn").value.trim());if(w.length!==5||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم ٥ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
- $("#chIn").value="";closeM($("#mChal"));$("#hoText").textContent="الكلمة اتحفظت. سلّم الموبايل لصاحبك دلوقتي!";openM("#mHand");$("#hoGo").onclick=()=>{closeM($("#mHand"));start("challenge",vw)}};
-function checkHash(){const m=location.hash.match(/#c=([\w-]+)/);if(!m)return false;const w=dec(m[1]);if(!w)return false;chalWord=w;return true}
+function dec(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s),o=[];for(let i=0;i<b.length;i+=2){const hi=b.charCodeAt(i)^KEY[(i/2)%5]^((i/2)*7+3),lo=b.charCodeAt(i+1)^KEY[((i/2)+2)%5]^((i/2)*11+5);o.push(String.fromCharCode((hi<<8)|lo))}const w=o.join("");return w.length>=3&&w.length<=7&&/^[ء-ي]+$/.test(w)?w:null}catch(e){return null}}
+$("#chMake").onclick=async()=>{const w=NORM($("#chIn").value.trim());if(w.length<3||w.length>7||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم من ٣ لـ٧ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
+ const url=location.origin+location.pathname+"#c="+enc(vw);const txt="تحداك صاحبك في كلمة اليوم! خمّن كلمتي ("+ar(w.length)+" حروف):";try{if(navigator.share)await navigator.share({text:txt,url});else{await navigator.clipboard.writeText(txt+"\n"+url);$("#chMsg").textContent="تم نسخ اللينك، ابعته لصاحبك"}}catch(e){}};
+$("#chLocal").onclick=()=>{const w=NORM($("#chIn").value.trim());if(w.length<3||w.length>7||!/^[ء-ي]+$/.test(w)){$("#chMsg").textContent="لازم من ٣ لـ٧ حروف عربي";return}const vw=validWord(w);if(!vw){$("#chMsg").textContent="الكلمة دي مش في القاموس، جرّب كلمة تانية";return}
+ $("#chIn").value="";closeM($("#mChal"));$("#hoText").textContent="الكلمة اتحفظت. سلّم الموبايل لصاحبك دلوقتي!";openM("#mHand");$("#hoGo").onclick=()=>{closeM($("#mHand"));chalWord=vw;enterGame();start("challenge",vw)}};
+function setIntro(){const t=$("#inTxt");if(t&&chalWord)t.textContent="خمّن كلمته من "+ar(chalWord.length)+" حروف."}
+function checkHash(){const m=location.hash.match(/#c=([\w-]+)/);if(!m)return false;const w=dec(m[1]);if(!w)return false;chalWord=w;setIntro();return true}
 /* ---------- wiring ---------- */
 $$(".tab").forEach(t=>t.onclick=()=>{Snd.resume();Snd.ui();const m=t.dataset.mode;if(m==="levels"){openLevels();return}if(m==="challenge"){$("#chIn").value="";$("#chMsg").textContent="";openM("#mChal")}else start(m)});
 $("#bHelp").onclick=()=>{Snd.resume();showHelp()};$("#bStats").onclick=()=>{Snd.resume();showStats()};$("#bSet").onclick=()=>{Snd.resume();openM("#mSet")};
 $("#bMusic").onclick=()=>{Snd.resume();cfg.mus=!cfg.mus;saveCfg();applyCfg();Snd.music(cfg.mus)};
 $("#swSnd").onclick=()=>{Snd.resume();cfg.snd=!cfg.snd;saveCfg();applyCfg();Snd.ui()};$("#swMus").onclick=()=>{Snd.resume();cfg.mus=!cfg.mus;saveCfg();applyCfg();Snd.music(cfg.mus)};$("#swVib").onclick=()=>{cfg.vib=!cfg.vib;saveCfg();applyCfg();buzz(30)};$("#swCb").onclick=()=>{cfg.cb=!cfg.cb;saveCfg();applyCfg()};
-$$("#segDiff button").forEach(b=>b.onclick=()=>{cfg.diff=b.dataset.v;saveCfg();applyCfg();Snd.ui();if(!guesses.length&&!over||over){if(!(mode==="daily"&&LS.get("kw_day",null)&&LS.get("kw_day").n===dayN&&LS.get("kw_day").g&&LS.get("kw_day").g.length)){start(mode==="challenge"?"challenge":mode,chalWord)}else toast("الصعوبة هتتطبق من لعبة جاية",2200)}else toast("الصعوبة هتتطبق من اللعبة الجاية",2200)});
+$$("#segDiff button").forEach(b=>b.onclick=()=>{cfg.diff=b.dataset.v;saveCfg();applyCfg();Snd.ui();if(mode==="levels"){toast("المستويات ليها صعوبة ثابتة",2200);return}if(!guesses.length&&!over||over){if(!(mode==="daily"&&LS.get("kw_day",null)&&LS.get("kw_day").n===dayN&&LS.get("kw_day").g&&LS.get("kw_day").g.length)){start(mode==="challenge"?"challenge":mode,chalWord)}else toast("الصعوبة هتتطبق من لعبة جاية",2200)}else toast("الصعوبة هتتطبق من اللعبة الجاية",2200)});
 $$("#segMus button").forEach(b=>b.onclick=()=>{Snd.resume();cfg.mt=+b.dataset.v;cfg.mus=true;saveCfg();applyCfg();Snd.music(true)});
 $$("#segKb button").forEach(b=>b.onclick=()=>{cfg.kbs=b.dataset.v;saveCfg();applyCfg();Snd.ui()});
 $$("#segTheme button").forEach(b=>b.onclick=()=>{cfg.theme=b.dataset.v;saveCfg();applyCfg();Snd.ui()});
@@ -404,7 +405,7 @@ function helpSlide(){$$("#mHelp .slide").forEach((s,i)=>s.classList.toggle("on",
 $("#hNext").onclick=()=>{Snd.ui();if(hs<2){hs++;helpSlide()}else{closeM($("#mHelp"));LS.set("kw_seen",1)}};$("#hSkip").onclick=()=>{closeM($("#mHelp"));LS.set("kw_seen",1)};
 $("#bTut").onclick=()=>{closeM($("#mSet"));showHelp()};
 let dip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("#bInstall").style.display=""});$("#bInstall").onclick=async()=>{if(dip){dip.prompt();dip=null;$("#bInstall").style.display="none"}};
-$("#inGo").onclick=()=>{closeM($("#mIntro"));start("challenge",chalWord)};$("#inNo").onclick=()=>{closeM($("#mIntro"));history.replaceState(null,"",location.pathname);start("daily")};
+$("#inGo").onclick=()=>{closeM($("#mIntro"));enterGame();start("challenge",chalWord)};$("#inNo").onclick=()=>{closeM($("#mIntro"));history.replaceState(null,"",location.pathname);start("daily")};
 addEventListener("resize",()=>{sizeBoard();fit()});addEventListener("orientationchange",()=>setTimeout(sizeBoard,200));
 $("#mChal .btn.s").addEventListener("click",()=>{if(mode!=="challenge"&&!over){}});
 $("#chIn").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")$("#chMake").click()});
@@ -418,18 +419,20 @@ function plr(){return Object.assign({n:"",a:0},LS.get("kw_player",{}))}
 function homeRender(){const p=plr();$("#hAv").style.background=AVC[p.a];$("#hAv").textContent=(p.n.trim()[0])||"ك";$("#hName").value=p.n;
  $("#hCols").innerHTML="";AVC.forEach((c,i)=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-pressed",i===p.a);b.setAttribute("aria-label","لون "+(i+1));b.onclick=()=>{const q=plr();q.a=i;LS.set("kw_player",q);Snd.ui();homeRender()};$("#hCols").appendChild(b)});
  try{const st=LS.get("kw_stats",null);const lv=lvProg();const dn=Object.keys(lv.done).length;$("#hStat").textContent=(p.n.trim()?"أهلاً يا "+p.n.trim()+"! ":"")+(st&&st.p?"لعبت "+ar(st.p)+" مرة، السلسلة "+ar(st.s||0)+" يوم. ":"")+(dn?"خلّصت "+ar(dn)+" مستوى.":"")}catch(e){}}
+function enterGame(){try{if(!(history.state&&history.state.game))history.pushState({game:1},"")}catch(e){}}
+addEventListener("popstate",function(){if($("#home").classList.contains("on"))return;const open=$$(".overlay.on");if(open.length){closeM(open[open.length-1]);try{history.pushState({game:1},"")}catch(e){}return}openHome(true)});
 function openHome(g){homeRender();$("#hBack").style.display=(g&&!over)?"":"none";$("#home").classList.add("on")}
 function closeHome(){$("#home").classList.remove("on")}
 $("#hName").addEventListener("input",e=>{const q=plr();q.n=e.target.value.slice(0,14);LS.set("kw_player",q);$("#hAv").textContent=(q.n.trim()[0])||"ك"});
 $("#hName").addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")e.target.blur()});
-$$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.dataset.go;closeHome();const t=document.querySelector('.tab[data-mode="'+m+'"]');if(t)t.click();if(!LS.get("kw_seen",0)&&m!=="challenge"&&m!=="levels")showHelp()});
+$$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.dataset.go;closeHome();enterGame();const t=document.querySelector('.tab[data-mode="'+m+'"]');if(t)t.click();if(!LS.get("kw_seen",0)&&m!=="challenge"&&m!=="levels")showHelp()});
 $$("#home .hbtn").forEach(b=>b.addEventListener("pointerdown",()=>{}));
 document.querySelector("header .logo").style.cursor="pointer";document.querySelector("header .logo").onclick=()=>{Snd.ui();openHome(true)};
 if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");openHome()}
-var KW_VER="r14-20261130-1530";
+var KW_VER="r15-20261130-1600";
 (function(){var q=document.createElement("div");q.id="errBar";q.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;direction:ltr;display:none;word-break:break-all";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(q)});window.addEventListener("error",function(e){q.style.display="block";q.textContent="ERR "+KW_VER+": "+(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")});})();
 function kwRefresh(){var done=function(){location.replace(location.pathname+"?v="+Date.now()+location.hash)};try{var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(done,done)}catch(e){done()}}
-document.getElementById("bFxTest").onclick=function(){try{Snd.resume()}catch(e){}closeM($("#mSet"));var st="صوت: "+(cfg.snd?"شغال":"مقفول")+" | اهتزاز: "+(cfg.vib?"شغال":"مقفول")+(reduce?" | حركة مخففة":"");toast("تجربة الفوز... "+st,3000);Snd.win();confetti();buzz([20,40,20,40,60]);setTimeout(function(){toast("تجربة الخسارة...",2500);Snd.lose();loseFx();buzz([70,60,40])},3600)};document.getElementById("bHome").onclick=function(){Snd.ui();openHome(true)};document.getElementById("hBack").onclick=function(){Snd.ui();closeHome()};document.getElementById("verTxt").textContent=KW_VER;document.getElementById("bRefresh").onclick=kwRefresh;
+document.getElementById("bFxTest").onclick=function(){try{Snd.resume()}catch(e){}closeM($("#mSet"));var st="صوت: "+(cfg.snd?"شغال":"مقفول")+" | اهتزاز: "+(cfg.vib?"شغال":"مقفول")+(reduce?" | حركة مخففة":"");toast("تجربة الفوز... "+st,3000);Snd.win();confetti();buzz([20,40,20,40,60]);setTimeout(function(){toast("تجربة الخسارة...",2500);Snd.lose();loseFx();buzz([70,60,40])},3600)};document.getElementById("bHome").onclick=function(){Snd.ui();openHome(true)};document.getElementById("hBack").onclick=function(){Snd.ui();closeHome();enterGame()};document.getElementById("verTxt").textContent=KW_VER;document.getElementById("bRefresh").onclick=kwRefresh;
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had&&!sessionStorage.kwRl){sessionStorage.kwRl=1;location.reload()}});
  try{fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/KW_VER="([^"]+)"/);if(m&&m[1]!==KW_VER&&!sessionStorage.kwV){sessionStorage.kwV=1;kwRefresh()}}).catch(function(){})}catch(e){}})}
 window.__kw={startLevel,openLevels,press,submit,start,get answer(){return answer},ANS,DICT,enc,dec,score};
