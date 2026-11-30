@@ -424,13 +424,11 @@ function helpSlide(){$$("#mHelp .slide").forEach((s,i)=>s.classList.toggle("on",
 $("#hNext").onclick=()=>{Snd.ui();if(hs<2){hs++;helpSlide()}else{closeM($("#mHelp"));LS.set("kw_seen",1)}};$("#hSkip").onclick=()=>{closeM($("#mHelp"));LS.set("kw_seen",1)};
 $("#bTut").onclick=()=>{closeM($("#mSet"));showHelp()};
 let dip;const kwApp=(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true);const kwFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
-function kwInstalled(){$("#bInst").querySelector("b").textContent="اللعبة متثبتة ✓";$("#bInstall").style.display="none"}
-$("#bInst").style.display="";if(kwApp)$("#bInst").querySelector("b").textContent="اللعبة متثبتة ✓";
+function kwInstalled(){$("#bInst").style.display="none";$("#bInvite2").style.gridColumn="1/-1";$("#bInstall").style.display="none"}
+if(!kwApp&&!kwFrame)$("#bInst").style.display="";else $("#bInvite2").style.gridColumn="1/-1";
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(!kwApp)$("#bInstall").style.display=""});
 addEventListener("appinstalled",kwInstalled);
 async function kwInstall(){
- if(kwApp){toast("اللعبة متثبتة بالفعل");return}
- if(kwFrame){$("#instTxt").innerHTML="التثبيت مش بيشتغل من جوه موقع itch.io أو تطبيق تاني. افتح اللعبة من الرابط المباشر في المتصفح وبعدها دوس تثبيت.<br><a href='"+KW_URL+"' target='_blank' rel='noopener' style='display:inline-block;margin-top:10px;background:#fca311;color:#14213d;padding:10px 22px;border-radius:14px;font-weight:800;text-decoration:none'>افتح اللعبة في المتصفح</a>";openM("#mInst");return}
  if(dip){try{dip.prompt();const r=await dip.userChoice;dip=null;if(r&&r.outcome==="accepted")kwInstalled();return}catch(e){}}
  const ua=navigator.userAgent||"";const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  $("#instTxt").innerHTML=ios?"في آيفون: افتح اللعبة من <b>Safari</b>، دوس على زرار المشاركة (المربع اللي فيه سهم)، وبعدين اختار <b>إضافة إلى الشاشة الرئيسية</b>.":"في أندرويد: افتح اللعبة من <b>Chrome</b>، دوس على النقط التلاتة فوق، وبعدين اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.<br><span style='font-size:13px;opacity:.75'>لو اللعبة مفتوحة جوه تطبيق تاني (فيسبوك مثلا) افتحها في المتصفح الأول.</span>";
@@ -460,7 +458,7 @@ $$("#home [data-go]").forEach(b=>b.onclick=()=>{Snd.resume();Snd.ui();const m=b.
 $$("#home .hbtn").forEach(b=>b.addEventListener("pointerdown",()=>{}));
 document.querySelector("header .logo").style.cursor="pointer";document.querySelector("header .logo").onclick=()=>{Snd.ui();openHome(true)};
 if(checkHash()){start("daily");openM("#mIntro")}else{start("daily");openHome()}
-var KW_VER="r21-20261130-1805";
+var KW_VER="r22-20261130-1810";
 (function(){var q=document.createElement("div");q.id="errBar";q.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;direction:ltr;display:none;word-break:break-all";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(q)});window.addEventListener("error",function(e){q.style.display="block";q.textContent="ERR "+KW_VER+": "+(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")});})();
 function kwRefresh(){var done=function(){location.replace(location.pathname+"?v="+Date.now()+location.hash)};try{var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(done,done)}catch(e){done()}}
 var _fx=document.getElementById("bFxTest");if(_fx)_fx.onclick=function(){try{Snd.resume()}catch(e){}closeM($("#mSet"));var st="صوت: "+(cfg.snd?"شغال":"مقفول")+" | اهتزاز: "+(cfg.vib?"شغال":"مقفول")+(reduce?" | حركة مخففة":"");toast("تجربة الفوز... "+st,3000);Snd.win();confetti();buzz([20,40,20,40,60]);setTimeout(function(){toast("تجربة الخسارة...",2500);Snd.lose();loseFx();buzz([70,60,40])},3600)};document.getElementById("bHome").onclick=function(){Snd.ui();openHome(true)};document.getElementById("hBack").onclick=function(){Snd.ui();closeHome();enterGame()};document.getElementById("verTxt").textContent=KW_VER;
