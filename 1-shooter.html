@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#1b1238;overflow:hidden;touch-action:n
 <p>صد موجات الروبوتات في الساحة. كل موجة أصعب من اللي قبلها.</p>
 <p>👈 الجويستيك الشمال: حركة<br>👆 اسحب باليمين: تصويب<br>🔴 الزرار الكبير: ضرب · الأزرق: ذخيرة</p>
 <p style="opacity:.7;font-size:13px">على الكمبيوتر: WASD حركة، الماوس تصويب، كليك ضرب، R ذخيرة</p>
-<button class="btn" id="go">ابدأ اللعب</button></div>
+<button class="btn" id="go">ابدأ اللعب</button><div style="font-size:11px;opacity:.5;margin-top:8px">r2</div></div>
 <div class="ov" id="over" style="display:none"><h1 id="ot">خلصت!</h1><p id="os"></p><button class="btn" id="again">العب تاني</button></div>
 <script>
 /**
@@ -97,7 +97,8 @@ function spawn(){var a=Math.random()*6.283,d=18+Math.random()*5;var x=Math.max(-
 function start(){E.forEach(function(o){scene.remove(o.g)});E=[];hp=100;score=0;wave=0;ammo=MAXA;reload=0;pos.set(0,0,0);yaw=0;pitch=0;state='play';$('menu').style.display='none';$('over').style.display='none';nextWave()}
 function end(){state='over';$('ot').textContent='خلصت!';$('os').innerHTML='وصلت للموجة '+ar(wave)+'<br>نقاطك: '+ar(score)+'<br><span style="opacity:.7">أفضل نتيجة: '+ar(best())+'</span>';$('over').style.display='flex'}
 function best(){var b=0;try{b=+localStorage.getItem('rb_best')||0;if(score>b){b=score;localStorage.setItem('rb_best',b)}}catch(e){if(score>b)b=score}return b}
-$('go').onclick=start;$('again').onclick=start;
+function bindBtn(el,fn){var t=0;el.addEventListener('touchend',function(e){t=Date.now();e.preventDefault();fn()});el.addEventListener('click',function(){if(Date.now()-t>600)fn()})}
+bindBtn($('go'),start);bindBtn($('again'),start);
 function collide(p,r){for(var i=0;i<obs.length;i++){var o=obs[i];var dx=p.x-o.x,dz=p.z-o.z,px=o.hw+r-Math.abs(dx),pz=o.hd+r-Math.abs(dz);if(px>0&&pz>0){if(px<pz)p.x+=dx>0?px:-px;else p.z+=dz>0?pz:-pz}}}
 // shooting
 var ray=new R.Raycaster(),tracers=[],c2=new R.Vector2(0,0);
@@ -119,13 +120,13 @@ function doReload(){if(reload>0||ammo===MAXA)return;reload=1.1;hud()}
 // input
 var lt=null,rt=null,lo={x:0,y:0};
 var base=$('base'),knob=$('knob');
-function tstart(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];var el=document.elementFromPoint(t.clientX,t.clientY);
+function tstart(e){if(state!=='play')return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];var el=document.elementFromPoint(t.clientX,t.clientY);
  if(el&&(el.id==='fire'||el.id==='rel'||el.className==='btn'))continue;
  if(state!=='play')continue;
  if(t.clientX<innerWidth*.45&&lt===null){lt=t.identifier;lo={x:t.clientX,y:t.clientY};base.style.cssText='display:block;left:'+lo.x+'px;top:'+lo.y+'px';knob.style.cssText='display:block;left:'+lo.x+'px;top:'+lo.y+'px'}
  else if(t.clientX>=innerWidth*.45&&rt===null){rt={id:t.identifier,x:t.clientX,y:t.clientY}}}
  e.preventDefault()}
-function tmove(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+function tmove(e){if(state!=='play')return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
  if(t.identifier===lt){var dx=t.clientX-lo.x,dy=t.clientY-lo.y,l=Math.hypot(dx,dy),m=55;if(l>m){dx*=m/l;dy*=m/l}mv.x=dx/m;mv.y=dy/m;knob.style.left=lo.x+dx+'px';knob.style.top=lo.y+dy+'px'}
  else if(rt&&t.identifier===rt.id){yaw-=(t.clientX-rt.x)*.0055;pitch-=(t.clientY-rt.y)*.0045;pitch=Math.max(-1.2,Math.min(1.2,pitch));rt.x=t.clientX;rt.y=t.clientY}}
  e.preventDefault()}
@@ -169,7 +170,7 @@ function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/10
  cam.position.set(pos.x+(Math.random()-.5)*shake,1.6+Math.sin(tt*9)*.03*Math.min(1,Math.hypot(mv.x,mv.y)*2)+(Math.random()-.5)*shake,pos.z);
  cam.rotation.set(pitch,yaw,0);ren.render(scene,cam)}
 requestAnimationFrame(loop);hud();
-window.__t={start:start,E:function(){return E},look:function(y,p){yaw=y;pitch=p},shoot:shoot,setPos:function(x,z){pos.set(x,0,z)}};
+window.__v='r2-20261130-1755';window.__t={start:start,E:function(){return E},look:function(y,p){yaw=y;pitch=p},shoot:shoot,setPos:function(x,z){pos.set(x,0,z)}};
 })();
 </script>
 </body></html>
