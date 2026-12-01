@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>فريق النسخ</title>
+<meta name="theme-color" content="#0b1030">
+<meta name="description" content="لعبة ألغاز 2D: كل مرة بتفشل، نسختك القديمة بتعيد حركتك وتساعدك تفتح الأبواب. كوّن فريق النسخ واعدّي المراحل.">
+<meta property="og:title" content="فريق النسخ">
+<meta property="og:description" content="لعبة ألغاز 2D: نسختك القديمة بتعيد حركتك وتساعدك تفتح الأبواب.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1030'/%3E%3Crect x='14' y='20' width='22' height='30' rx='8' fill='%235cf2ff'/%3E%3Crect x='28' y='14' width='22' height='30' rx='8' fill='%23b07cff' opacity='.7'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#070a1f;color:#fff;font-family:"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;background:#0b1030;box-shadow:0 0 40px #5cf2ff22}
+.cb{position:fixed;z-index:5;border-radius:50%;border:2px solid #ffffff55;background:#ffffff1c;color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;width:50px;height:50px;font-size:22px;backdrop-filter:blur(2px)}
+.cb.on{background:#5cf2ff66;border-color:#5cf2ff}
+#bl{left:max(6px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
+#br{left:calc(max(6px,env(safe-area-inset-left)) + 56px);bottom:max(10px,env(safe-area-inset-bottom))}
+#bj{right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:84px;height:84px;font-size:30px;background:#b07cff33;border-color:#b07cff}
+.tb{position:fixed;z-index:6;top:max(8px,env(safe-area-inset-top));border:2px solid #ffffff44;background:#0b1030cc;color:#fff;border-radius:12px;padding:8px 12px;font:700 15px inherit;font-family:inherit}
+#bcopy{right:max(10px,env(safe-area-inset-right));background:#5b2ea8cc;border-color:#b07cff}
+#brs{right:max(10px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 46px)}
+#bmenu{left:max(10px,env(safe-area-inset-left))}
+.ov{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 30%,#2a1f7aee,#070a1ff5);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;overflow:auto;gap:8px}
+.ov h1{margin:0;font-size:40px;color:#5cf2ff;text-shadow:0 0 18px #5cf2ff88}
+.ov h1 b{color:#b07cff}
+.ov p{margin:0;max-width:560px;line-height:1.8;font-size:16px;color:#dfe3ff}
+.btn{border:0;border-radius:14px;padding:12px 34px;font:900 20px inherit;font-family:inherit;background:#5cf2ff;color:#0b1030;box-shadow:0 5px 0 #1b8a99}
+.btn.s{background:#ffffff22;color:#fff;box-shadow:none;font-size:15px;padding:8px 20px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#lvs{display:grid;grid-template-columns:repeat(3,110px);gap:10px;margin:8px 0}
+.lv{border:2px solid #5cf2ff77;background:#ffffff14;border-radius:14px;padding:10px 4px;font-weight:800;font-size:15px}
+.lv small{display:block;font-weight:600;color:#9be8ff;margin-top:2px;font-size:12px}
+.lv.lock{opacity:.35}
+#rot{display:none;position:fixed;inset:0;z-index:100;background:#070a1f;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;padding:30px}
+@media (orientation:portrait) and (max-width:700px){#rot{display:flex}}
+#priv{align-items:flex-start;justify-content:flex-start}
+#priv .box{max-width:640px;margin:0 auto;text-align:right}
+#priv h2{color:#5cf2ff;font-size:20px;margin:16px 0 4px}
+#priv .en{direction:ltr;text-align:left;border-top:1px solid #fff3;margin-top:24px;padding-top:8px}
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;background:#000a;border-radius:12px;padding:8px 18px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="960" height="520"></canvas></div>
+<div id="msg"></div>
+<button class="cb" id="bl">◀</button><button class="cb" id="br">▶</button><button class="cb" id="bj">⤒</button>
+<button class="tb" id="bcopy">نسخة جديدة</button><button class="tb" id="brs">إعادة</button><button class="tb" id="bmenu">☰</button>
+<div class="ov" id="menu" style="display:flex"><h1>فريق <b>النسخ</b></h1>
+<p>كل مرة بتخلّص جولة، نسختك بتفضل تعيد حركتك بالظبط. خلّي نسخك تقف على الأزرار وتفتح لك الأبواب، وإنت اعدّي للبوابة.</p>
+<div class="row2"><button class="btn" id="mplay">العب</button><button class="btn s" id="mlv">المراحل</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
+<div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
+<a href="#privacy" id="mpriv" style="color:#9be8ff;font-size:13px">سياسة الخصوصية</a>
+<div id="ver" style="font-size:12px;color:#fff8"></div></div>
+<div class="ov" id="how"><h1>طريقة اللعب</h1>
+<p>١) اتحرك بالأسهم أو الأزرار، واقفز فوق الشوك.<br>٢) الأزرار الملونة على الأرض بتفتح الباب اللي لونه زيها، لكن طول ما حد واقف عليها.<br>٣) اضغط "نسخة جديدة": جولتك بتتحفظ كنسخة شبح بتعيد حركتك، وبتبدأ جولة جديدة.<br>٤) خلي نسخك تقف على الأزرار، وإنت اوصل للبوابة الدهبية.<br>لو مت أو ضغطت "إعادة"، النسخ القديمة بتفضل زي ما هي.</p>
+<p style="color:#9be8ff">كيبورد: الأسهم أو A D للحركة، مسافة أو W للقفز، R نسخة جديدة، X إعادة.</p>
+<button class="btn" id="hok">تمام</button></div>
+<div class="ov" id="lvov"><h1>المراحل</h1><div id="lvs"></div><button class="btn s" id="lvback">رجوع</button></div>
+<div class="ov" id="win"><h1 id="wt">عدّيتها!</h1><p id="wd"></p><div class="row2"><button class="btn" id="wnext">المرحلة الجاية</button><button class="btn s" id="wagain">أعد المرحلة</button></div></div>
+<div class="ov" id="priv"><div class="box"><h1 style="font-size:28px">سياسة الخصوصية: فريق النسخ</h1><p>آخر تحديث: ١ ديسمبر ٢٠٢٦</p>
+<h2>الخلاصة</h2><p>اللعبة مش بتجمع أي بيانات عنك، ومفيهاش حسابات ولا إعلانات ولا أدوات تتبع.</p>
+<h2>اللي بيتخزن على جهازك</h2><p>تقدّمك في المراحل وإعداد الصوت بس، في تخزين المتصفح على جهازك. مبيتبعتوش لأي مكان، وتقدر تمسحهم من إعدادات المتصفح.</p>
+<h2>الاستضافة والمشاركة</h2><p>اللعبة مستضافة على GitHub Pages، وممكن تسجل بيانات تقنية عادية حسب سياسة GitHub، واللعبة نفسها مش بتستقبلها. مفيش مشاركة بيانات مع أي طرف تالت. زر المشاركة بيفتح قايمة المشاركة في جهازك أو بينسخ الرابط بس.</p>
+<h2>الأطفال</h2><p>اللعبة مناسبة لكل الأعمار، بدون عنف حقيقي ولا لغة مسيئة، ومش بتطلب أي معلومات شخصية.</p>
+<h2>تواصل</h2><p><a href="https://github.com/tinytalestime87/tinytalestime87.github.io/issues" style="color:#9be8ff">github.com/tinytalestime87/tinytalestime87.github.io/issues</a></p>
+<div class="en"><h2>Privacy Policy: Clone Squad (فريق النسخ)</h2><p style="max-width:none">Last updated: December 1, 2026. This game collects, transmits and sells no personal data. There are no accounts, ads or analytics. Your level progress and sound setting are stored only in your browser's local storage on your device. The game is hosted on GitHub Pages, which may keep standard technical logs under GitHub's own policy; the game does not receive them. No data is shared with third parties. The game has no real violence and asks for no personal information.</p></div>
+<p><button class="btn" id="pback">رجوع</button></p></div></div>
+<div id="rot">لف الموبايل أفقي 📱↔️</div>
+<script>
+(function(){
+var VER='g1-20261201-1530';window.__v=VER;
+var $=function(i){return document.getElementById(i)};
+var cv=$('c'),g=cv.getContext('2d');
+var TS=40,C=24,RW=13,PW=24,PH=34,MAXG=4,LIM=1800;
+var CHC={a:'#ffb020',b:'#ff4fa0',c:'#7cff6b'};
+var GCOL=['#b07cff','#ff7cc8','#ffa45c','#9cff7c'];
+// ---------- levels ----------
+var LV=[
+{n:'أول خطوة',h:'اقفز فوق الشوك وروح للبوابة',P:[2,11],E:[21,11],cm:[['^',10,11,2,1]]},
+{n:'الباب',h:'اقف على الزرار، اضغط "نسخة جديدة"، وبعدين اعدّي',P:[2,11],E:[20,11],cm:[['#',12,1,1,7],['A',12,8,1,4],['a',5,11]]},
+{n:'بابين ورا بعض',h:'نسخة تفتح الباب الأول، ونسخة تانية تفتح التاني',P:[2,11],E:[21,11],cm:[['#',8,1,1,7],['A',8,8,1,4],['a',4,11],['#',16,1,1,7],['B',16,8,1,4],['b',12,11]]},
+{n:'فوق',h:'الزرار فوق الرف العالي، اطلع على المكعب الأول',P:[1,11],E:[21,11],cm:[['#',3,8,3,1],['#',6,10,2,1],['a',4,7],['#',16,1,1,7],['A',16,8,1,4]]},
+{n:'زرارين مع بعض',h:'الباب مش هيفتح إلا لما الزرارين يتداسوا مع بعض',P:[1,11],E:[21,11],cm:[['c',4,11],['^',6,11,2,1],['c',9,11],['#',12,1,1,7],['C',12,8,1,4]]},
+{n:'الفريق كله',h:'تلات أبواب، تلات نسخ',P:[1,11],E:[22,11],cm:[['a',3,11],['#',7,1,1,7],['A',7,8,1,4],['^',9,11,2,1],['b',12,11],['#',14,1,1,7],['B',14,8,1,4],['^',16,11,2,1],['c',19,11],['#',21,1,1,7],['C',21,8,1,4]]}
+];
+function mk(l){var gr=[];for(var r=0;r<RW;r++){gr.push([]);for(var c=0;c<C;c++)gr[r].push((r===0||r===RW-1||c===0||c===C-1)?'#':'.')}
+ var bt=[];l.cm.forEach(function(k){var ch=k[0],c0=k[1],r0=k[2],w=k[3]||1,h=k[4]||1;for(var r=r0;r<r0+h;r++)for(var c=c0;c<c0+w;c++){gr[r][c]=ch;if(ch==='a'||ch==='b'||ch==='c')bt.push({c:c,r:r,ch:ch})}});
+ l.gr=gr;l.bt=bt}
+LV.forEach(mk);
+// ---------- state ----------
+var li=0,P,ghosts=[],rec=[],frame=0,state='menu',deadT=0,open={a:false,b:false,c:false},prevOpen={a:false,b:false,c:false},sndOn=true,hintT=0,shake=0,parts=[];
+P=ent();
+var prog=0;try{prog=+localStorage.getItem('cl_prog')||0;sndOn=localStorage.getItem('cl_snd')!=='0'}catch(e){}
+function ent(){var s=LV[li].P;return{x:s[0]*TS+8,y:(s[1]+1)*TS-PH,vx:0,vy:0,on:true,f:1}}
+function solid(c,r){if(c<0||r<0||c>=C||r>=RW)return true;var ch=LV[li].gr[r][c];if(ch==='#')return true;if(ch==='A'||ch==='B'||ch==='C')return !open[ch.toLowerCase()];return false}
+function stepE(e,b){var d=((b&2)?1:0)-((b&1)?1:0);e.vx=d*3.6;if(d)e.f=d;if((b&4)&&e.on){e.vy=-11.2;e.on=false;e.jmp=1}e.vy=Math.min(12,e.vy+.55);
+ e.x+=e.vx;var c0=Math.floor(e.x/TS),c1=Math.floor((e.x+PW-.01)/TS),r0=Math.floor(e.y/TS),r1=Math.floor((e.y+PH-.01)/TS),c,r;
+ for(r=r0;r<=r1;r++)for(c=c0;c<=c1;c++)if(solid(c,r)){if(e.vx>0)e.x=c*TS-PW;else if(e.vx<0)e.x=(c+1)*TS;c0=Math.floor(e.x/TS);c1=Math.floor((e.x+PW-.01)/TS)}
+ e.y+=e.vy;e.on=false;c0=Math.floor(e.x/TS);c1=Math.floor((e.x+PW-.01)/TS);r0=Math.floor(e.y/TS);r1=Math.floor((e.y+PH-.01)/TS);
+ for(r=r0;r<=r1;r++)for(c=c0;c<=c1;c++)if(solid(c,r)){if(e.vy>0){e.y=r*TS-PH;e.on=true}else if(e.vy<0)e.y=(r+1)*TS;e.vy=0;r0=Math.floor(e.y/TS);r1=Math.floor((e.y+PH-.01)/TS)}}
+function onPlate(e,p){return e.x+PW>p.c*TS+4&&e.x<(p.c+1)*TS-4&&e.y+PH>=(p.r+1)*TS-14&&e.y+PH<=(p.r+1)*TS+3}
+function calcOpen(){var o={a:false,b:false,c:false},has={a:0,b:0,c:0},cnt={a:0,b:0,c:0};var l=LV[li];
+ l.bt.forEach(function(p){has[p.ch]++;var pr=onPlate(P,p);if(!pr)for(var i=0;i<ghosts.length;i++)if(onPlate(ghosts[i].e,p)){pr=true;break}p.pr=pr;if(pr)cnt[p.ch]++});
+ for(var k in o)o[k]=has[k]>0&&cnt[k]===has[k];return o}
+function spikeHit(e){var l=LV[li],c0=Math.floor(e.x/TS),c1=Math.floor((e.x+PW-.01)/TS),r0=Math.floor(e.y/TS),r1=Math.floor((e.y+PH-.01)/TS);
+ for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++)if(r>=0&&r<RW&&c>=0&&c<C&&l.gr[r][c]==='^'){if(e.y+PH>(r+.45)*TS&&e.x+PW>c*TS+6&&e.x<(c+1)*TS-6)return true}return false}
+function exitHit(e){var E=LV[li].E;return Math.abs(e.x+PW/2-(E[0]+.5)*TS)<24&&Math.abs(e.y+PH/2-(E[1]+.5)*TS)<28}
+function newRound(){P=ent();ghosts.forEach(function(gh){gh.e=ent()});rec=[];frame=0;open={a:false,b:false,c:false};prevOpen={a:false,b:false,c:false};state='play';deadT=0;hintT=240;$('win').style.display='none'}
+function loadLevel(i){li=i;ghosts=[];newRound();hud();ctl(true)}
+function tick(bits){
+ if(state==='dead'){deadT--;if(deadT<=0)newRound();return}
+ if(state!=='play')return;
+ rec.push(bits);open=calcOpen();for(var k in open){if(open[k]&&!prevOpen[k])snd('click');prevOpen[k]=open[k]}
+ var j=P.on;stepE(P,bits);if(P.jmp){snd('jump');P.jmp=0}
+ for(var i=0;i<ghosts.length;i++){var gh=ghosts[i];stepE(gh.e,frame<gh.inp.length?gh.inp[frame]:0);gh.e.jmp=0}
+ frame++;
+ if(spikeHit(P)){state='dead';deadT=45;shake=10;snd('die');burst(P.x+PW/2,P.y+PH/2,'#ff4a5a',22);toast('اتحرقت! نفس النسخ، حاول تاني');return}
+ if(exitHit(P)){state='won';snd('win');burst(P.x+PW/2,P.y+PH/2,'#ffd23d',30);var n=ghosts.length;var bk='cl_best'+li;try{var b=+localStorage.getItem(bk);if(!b||n+1<b)localStorage.setItem(bk,n+1);if(li+1>prog){prog=li+1;localStorage.setItem('cl_prog',prog)}}catch(e){}
+  setTimeout(showWin,500);return}
+ if(frame>=LIM){toast('الوقت خلص، جولة جديدة');newRound()}}
+function newCopy(){if(state!=='play')return;if(rec.length<20){toast('اتحرك الأول وبعدين اعمل نسخة');return}
+ if(ghosts.length>=MAXG){toast('الحد الأقصى '+MAXG+' نسخ. اضغط "إعادة" لو عايز تبدأ من أول جولة');return}
+ ghosts.push({inp:Uint8Array.from(rec),e:ent()});snd('copy');burst(P.x+PW/2,P.y+PH/2,GCOL[(ghosts.length-1)%4],16);newRound();hud()}
+function restart(){if(state==='menu')return;ghosts=[];newRound();hud()}
+function showWin(){var n=ghosts.length;$('wt').textContent=li===LV.length-1?'خلصت كل المراحل! 🏆':'عدّيتها!';
+ $('wd').textContent='استخدمت '+(n+1)+' جولة'+(n===0?' (من غير نسخ!)':'')+'. '+(li===LV.length-1?'فريق النسخ بتاعك أسطورة.':'');$('wnext').style.display=li===LV.length-1?'none':'';$('win').style.display='flex'}
+function toast(t){var m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.opacity=0},2200)}
+function hud(){}
+// ---------- sound ----------
+var AC=null;function ainit(){if(AC||!sndOn)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
+function tn(t,f0,f1,d,v,dl){if(!AC||!sndOn)return;var s=AC.currentTime+(dl||0),o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),s+d);gg.gain.setValueAtTime(v,s);gg.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(gg);gg.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+function snd(k){if(k==='jump')tn('square',300,520,.1,.05);else if(k==='click')tn('triangle',700,1000,.12,.1);else if(k==='copy'){tn('sine',500,900,.15,.12);tn('sine',900,500,.18,.1,.12)}else if(k==='die'){tn('sawtooth',300,60,.35,.1)}else if(k==='win'){tn('triangle',520,780,.15,.12);tn('triangle',780,1040,.15,.12,.12);tn('triangle',1040,1560,.25,.12,.24)}}
+function burst(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.283,s=1+Math.random()*4;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,l:30+Math.random()*20,c:col})}}
+// ---------- render ----------
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function drawEnt(e,col,al,isP,done,idx){g.save();g.globalAlpha=al;var x=e.x,y=e.y;g.shadowColor=col;g.shadowBlur=isP?14:8;g.fillStyle=col;rr(x,y,PW,PH,8);g.fill();g.shadowBlur=0;
+ if(!isP){g.fillStyle='rgba(7,10,31,.35)';rr(x+3,y+PH-9,PW-6,9,4);g.fill()}
+ g.fillStyle='#fff';var ex=e.f>0?1:-1;g.beginPath();g.arc(x+8,y+12,4.6,0,6.283);g.arc(x+17,y+12,4.6,0,6.283);g.fill();g.fillStyle='#0b1030';g.beginPath();g.arc(x+8+ex*1.8,y+12.5,2.2,0,6.283);g.arc(x+17+ex*1.8,y+12.5,2.2,0,6.283);g.fill();g.restore()}
+var T=0;
+function draw(){T++;var l=LV[li];g.save();if(shake>0){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
+ var bg=g.createLinearGradient(0,0,0,520);bg.addColorStop(0,'#0b1030');bg.addColorStop(1,'#1b1450');g.fillStyle=bg;g.fillRect(0,0,960,520);
+ g.strokeStyle='rgba(120,130,255,.07)';g.lineWidth=1;for(var x=0;x<=960;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,520);g.stroke()}for(var y=0;y<=520;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(960,y);g.stroke()}
+ // tiles
+ for(var r=0;r<RW;r++)for(var c=0;c<C;c++){var ch=l.gr[r][c],x=c*TS,y=r*TS;
+  if(ch==='#'){g.fillStyle='#262b66';g.fillRect(x,y,TS,TS);g.fillStyle='#3a41a0';if(r>0&&l.gr[r-1][c]!=='#')g.fillRect(x,y,TS,5);g.strokeStyle='rgba(0,0,0,.25)';g.strokeRect(x+.5,y+.5,TS-1,TS-1)}
+  else if(ch==='^'){g.fillStyle='#ff4a5a';g.shadowColor='#ff4a5a';g.shadowBlur=8;for(var k=0;k<2;k++){g.beginPath();g.moveTo(x+k*20+1,y+TS);g.lineTo(x+k*20+10,y+TS*.5);g.lineTo(x+k*20+19,y+TS);g.fill()}g.shadowBlur=0}
+  else if(ch==='A'||ch==='B'||ch==='C'){var cc=CHC[ch.toLowerCase()],op=open[ch.toLowerCase()];if(op){g.strokeStyle=cc;g.globalAlpha=.35;g.setLineDash([4,6]);g.strokeRect(x+10.5,y+.5,TS-21,TS-1);g.setLineDash([]);g.globalAlpha=1}else{g.fillStyle=cc;g.globalAlpha=.85;g.shadowColor=cc;g.shadowBlur=10;g.fillRect(x+8,y,TS-16,TS);g.shadowBlur=0;g.globalAlpha=1;g.fillStyle='rgba(7,10,31,.4)';for(var s=0;s<4;s++)g.fillRect(x+8,y+s*10+3,TS-16,3)}}
+  }
+ l.bt.forEach(function(p){var cc=CHC[p.ch],x=p.c*TS,y=p.r*TS,h=p.pr?3:8;g.fillStyle='#14183f';g.fillRect(x+3,y+TS-4,TS-6,4);g.fillStyle=cc;g.shadowColor=cc;g.shadowBlur=p.pr?16:6;rr(x+6,y+TS-4-h,TS-12,h,3);g.fill();g.shadowBlur=0});
+ // exit
+ var E=l.E,ex=(E[0]+.5)*TS,ey=(E[1]+.5)*TS;g.save();g.translate(ex,ey);var pu=1+Math.sin(T*.08)*.08;g.scale(pu,pu);var rg=g.createRadialGradient(0,0,2,0,0,26);rg.addColorStop(0,'#fff6b0');rg.addColorStop(.5,'#ffd23d');rg.addColorStop(1,'rgba(255,210,61,0)');g.fillStyle=rg;g.beginPath();g.ellipse(0,0,20,30,0,0,6.283);g.fill();g.restore();
+ // entities
+ for(var i=0;i<ghosts.length;i++){var gh=ghosts[i];drawEnt(gh.e,GCOL[i%4],frame>=gh.inp.length?.45:.65,false)}
+ if(state!=='dead')drawEnt(P,'#5cf2ff',1,true);
+ for(var q=parts.length-1;q>=0;q--){var p=parts[q];p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.l--;if(p.l<=0){parts.splice(q,1);continue}g.globalAlpha=Math.min(1,p.l/20);g.fillStyle=p.c;g.fillRect(p.x,p.y,4,4)}g.globalAlpha=1;
+ // HUD
+ g.fillStyle='#fff';g.font='700 18px "Noto Kufi Arabic",Tahoma,sans-serif';g.textAlign='center';g.fillText('المرحلة '+(li+1)+': '+l.n,480,26);
+ g.fillStyle='rgba(255,255,255,.14)';g.fillRect(380,34,200,6);g.fillStyle=frame>LIM*.8?'#ff6a6a':'#5cf2ff';g.fillRect(380,34,200*Math.max(0,1-frame/LIM),6);
+ for(var i=0;i<MAXG;i++){g.fillStyle=i<ghosts.length?GCOL[i]:'rgba(255,255,255,.15)';rr(600+i*20,30,14,18,5);g.fill()}
+ if(hintT>0&&state==='play'){hintT--;g.globalAlpha=Math.min(1,hintT/40);g.fillStyle='rgba(7,10,31,.7)';rr(480-g.measureText(l.h).width/2-14,56,g.measureText(l.h).width+28,34,10);g.fill();g.fillStyle='#fff';g.font='700 20px "Noto Kufi Arabic",Tahoma,sans-serif';g.fillText(l.h,480,80);g.globalAlpha=1}
+ g.restore()}
+// ---------- loop / input ----------
+var keys={},touch={l:0,r:0,j:0},acc=0,last=0;
+function bits(){return ((keys.ArrowLeft||keys.KeyA||touch.l)?1:0)|((keys.ArrowRight||keys.KeyD||touch.r)?2:0)|((keys.ArrowUp||keys.KeyW||keys.Space||touch.j)?4:0)}
+function loop(t){requestAnimationFrame(loop);if(!last)last=t;acc+=Math.min(.1,(t-last)/1000);last=t;
+ if(state==='play'||state==='dead'){while(acc>=1/60){tick(bits());acc-=1/60}}else acc=0;draw()}
+addEventListener('keydown',function(e){keys[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.code)>=0)e.preventDefault();if(e.code==='KeyR')newCopy();if(e.code==='KeyX')restart()});
+addEventListener('keyup',function(e){keys[e.code]=0});
+function hold(id,k){var el=$(id);function on(e){touch[k]=1;el.classList.add('on');ainit();e.preventDefault()}function off(e){touch[k]=0;el.classList.remove('on');e.preventDefault()}
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off);el.addEventListener('contextmenu',function(e){e.preventDefault()})}
+function fit(){var co=matchMedia('(pointer:coarse)').matches,m=co?112:0,sc=Math.min((innerWidth-2*m)/960,(innerHeight-8)/520);cv.style.width=Math.floor(960*sc)+'px';cv.style.height=Math.floor(520*sc)+'px';document.body.classList.toggle('co',co)}
+addEventListener('resize',fit);fit();
+hold('bl','l');hold('br','r');hold('bj','j');
+function tap(id,fn){$(id).addEventListener('click',function(e){ainit();fn();e.preventDefault()})}
+function goFull(){try{var d=document.documentElement;if(!document.fullscreenElement&&!navigator.standalone&&d.requestFullscreen)d.requestFullscreen().catch(function(){});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
+function ctl(on){['bl','br','bj'].forEach(function(i){$(i).style.display=(on&&document.body.classList.contains('co'))?'':'none'});['bcopy','brs','bmenu'].forEach(function(i){$(i).style.display=on?'':'none'})}
+function showMenu(){state='menu';$('menu').style.display='flex';ctl(false);$('win').style.display='none'}
+function play(i){$('menu').style.display='none';$('lvov').style.display='none';$('how').style.display='none';goFull();loadLevel(i)}
+function lvList(){var h='';LV.forEach(function(l,i){var b=0;try{b=+localStorage.getItem('cl_best'+i)}catch(e){}h+='<button class="lv'+(i>prog?' lock':'')+'" data-i="'+i+'">'+(i+1)+'. '+l.n+'<small>'+(i>prog?'مقفولة':(b?'أحسن: '+b+' جولة':'جديدة'))+'</small></button>'});$('lvs').innerHTML=h;
+ [].forEach.call($('lvs').querySelectorAll('.lv'),function(b){b.addEventListener('click',function(){var i=+b.getAttribute('data-i');if(i<=prog){ainit();play(i)}})})}
+tap('mplay',function(){var first=false;try{first=!localStorage.getItem('cl_seen');localStorage.setItem('cl_seen','1')}catch(e){}if(first){$('how').style.display='flex'}else play(Math.min(prog,LV.length-1))});
+tap('hok',function(){$('how').style.display='none';play(Math.min(prog,LV.length-1))});
+tap('mhow',function(){$('how').style.display='flex'});
+tap('mlv',function(){lvList();$('lvov').style.display='flex'});tap('lvback',function(){$('lvov').style.display='none'});
+tap('msnd',function(){sndOn=!sndOn;try{localStorage.setItem('cl_snd',sndOn?'1':'0')}catch(e){}$('msnd').textContent='الصوت: '+(sndOn?'شغّال':'مقفول')});$('msnd').textContent='الصوت: '+(sndOn?'شغّال':'مقفول');
+tap('mshare',function(){var u=location.href.split('#')[0],t='فريق النسخ: لعبة ألغاز، نسختك القديمة بتساعدك!';if(navigator.share)navigator.share({title:'فريق النسخ',text:t,url:u}).catch(function(){});else try{navigator.clipboard.writeText(u);toast('اتنسخ الرابط')}catch(e){}});
+tap('bcopy',newCopy);tap('brs',restart);tap('bmenu',showMenu);
+tap('wnext',function(){$('win').style.display='none';loadLevel(li+1)});tap('wagain',function(){$('win').style.display='none';loadLevel(li)});
+function privOn(){$('priv').style.display=location.hash==='#privacy'?'flex':'none'}
+addEventListener('hashchange',privOn);privOn();$('pback').addEventListener('click',function(){location.hash='';privOn()});
+$('mpriv').addEventListener('click',function(e){e.preventDefault();location.hash='#privacy'});
+$('ver').textContent='النسخة '+VER.split('-')[0];ctl(false);
+document.addEventListener('visibilitychange',function(){last=0});
+requestAnimationFrame(loop);
+window.__g={load:loadLevel,tick:tick,copy:newCopy,restart:restart,P:function(){return P},st:function(){return state},gh:function(){return ghosts.length},fr:function(){return frame},open:function(){return open},setProg:function(n){prog=n},LV:LV};
+})();
+</script></body></html>
