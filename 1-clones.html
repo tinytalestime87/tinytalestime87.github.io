@@ -68,7 +68,7 @@ canvas{display:block;background:#0b1030;box-shadow:0 0 40px #5cf2ff22}
 <div id="rot">لف الموبايل أفقي 📱↔️</div>
 <script>
 (function(){
-var VER='g1-20261201-1530';window.__v=VER;
+var VER='g1-20261201-1550';window.__v=VER;
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),g=cv.getContext('2d');
 var TS=40,C=24,RW=13,PW=24,PH=34,MAXG=4,LIM=1800;
@@ -101,7 +101,12 @@ function stepE(e,b){var d=((b&2)?1:0)-((b&1)?1:0);e.vx=d*3.6;if(d)e.f=d;if((b&4)
 function onPlate(e,p){return e.x+PW>p.c*TS+4&&e.x<(p.c+1)*TS-4&&e.y+PH>=(p.r+1)*TS-14&&e.y+PH<=(p.r+1)*TS+3}
 function calcOpen(){var o={a:false,b:false,c:false},has={a:0,b:0,c:0},cnt={a:0,b:0,c:0};var l=LV[li];
  l.bt.forEach(function(p){has[p.ch]++;var pr=onPlate(P,p);if(!pr)for(var i=0;i<ghosts.length;i++)if(onPlate(ghosts[i].e,p)){pr=true;break}p.pr=pr;if(pr)cnt[p.ch]++});
- for(var k in o)o[k]=has[k]>0&&cnt[k]===has[k];return o}
+ for(var k in o)o[k]=has[k]>0&&cnt[k]===has[k];
+ /* door stays open while anyone stands in it */
+ var ents=[P];for(var gi=0;gi<ghosts.length;gi++)ents.push(ghosts[gi].e);
+ for(var r=0;r<RW;r++)for(var c=0;c<C;c++){var ch=l.gr[r][c];if(ch!=='A'&&ch!=='B'&&ch!=='C')continue;var kk=ch.toLowerCase();if(o[kk])continue;
+  for(var q=0;q<ents.length;q++){var e=ents[q];if(e.x+PW>c*TS&&e.x<(c+1)*TS&&e.y+PH>r*TS&&e.y<(r+1)*TS){o[kk]=true;break}}}
+ return o}
 function spikeHit(e){var l=LV[li],c0=Math.floor(e.x/TS),c1=Math.floor((e.x+PW-.01)/TS),r0=Math.floor(e.y/TS),r1=Math.floor((e.y+PH-.01)/TS);
  for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++)if(r>=0&&r<RW&&c>=0&&c<C&&l.gr[r][c]==='^'){if(e.y+PH>(r+.45)*TS&&e.x+PW>c*TS+6&&e.x<(c+1)*TS-6)return true}return false}
 function exitHit(e){var E=LV[li].E;return Math.abs(e.x+PW/2-(E[0]+.5)*TS)<24&&Math.abs(e.y+PH/2-(E[1]+.5)*TS)<28}
