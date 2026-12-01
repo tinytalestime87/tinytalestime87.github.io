@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>قلب الجاذبية</title>
-<meta name="theme-color" content="#1a0830">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a0830">
 <meta name="description" content="لعبة ألغاز 2D: كل مرة بتفشل، نسختك القديمة بتعيد حركتك وتساعدك تفتح الأبواب. كوّن قلب الجاذبية واعدّي المراحل.">
 <meta property="og:title" content="قلب الجاذبية">
 <meta property="og:description" content="لعبة ألغاز 2D: اقلب الجاذبية والمرحلة بتلف.">
@@ -40,6 +40,7 @@ canvas{display:block;background:#1a0830;box-shadow:0 0 40px #ff6bd622}
 #priv h2{color:#ff6bd6;font-size:20px;margin:16px 0 4px}
 #priv .en{direction:ltr;text-align:left;border-top:1px solid #fff3;margin-top:24px;padding-top:8px}
 #msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;background:#000a;border-radius:12px;padding:8px 18px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+.ov{justify-content:safe center}@media (max-height:460px){.ov h1{font-size:28px}.ov{gap:5px;padding:8px}.btn{padding:8px 22px;font-size:17px}.btn.s{padding:6px 14px;font-size:14px}}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="960" height="520"></canvas></div>
 <div id="msg"></div>
@@ -48,7 +49,7 @@ canvas{display:block;background:#1a0830;box-shadow:0 0 40px #ff6bd622}
 <div class="ov" id="menu" style="display:flex"><h1>قلب <b>الجاذبية</b></h1>
 <p>لمسة واحدة بتقلب الجاذبية والمرحلة كلها بتلف. امشي على الأرض أو على السقف، اعدّي الشوك والمناشير، ووصّل للبوابة الدهبية.</p>
 <div class="row2"><button class="btn" id="mplay">العب</button><button class="btn s" id="mlv">المراحل</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
-<div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
+<div class="row2"><button class="btn s" id="minst">⬇ ثبّت اللعبة</button></div><div id="ihelp" style="display:none;font-size:14px;max-width:520px;color:#ffe9a0"></div><div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
 <a href="#privacy" id="mpriv" style="color:#ffc2f0;font-size:13px">سياسة الخصوصية</a>
 <div id="ver" style="font-size:12px;color:#fff8"></div></div>
 <div class="ov" id="how"><h1>طريقة اللعب</h1>
@@ -68,7 +69,7 @@ canvas{display:block;background:#1a0830;box-shadow:0 0 40px #ff6bd622}
 <div id="rot">لف الموبايل أفقي 📱↔️</div>
 <script>
 (function(){
-var VER='g2-20261201-1730';window.__v=VER;
+var VER='g2-20261201-2140';window.__v=VER;
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),g=cv.getContext('2d');
 var TS=40,C=24,RW=13,PW=24,PH=34,GR=.6;
@@ -200,5 +201,11 @@ function solve(L){var save=li;li=L;var start=ent(),layer=[{e:start,fl:0,path:[]}
   layer=Object.keys(next).map(function(k){return next[k]});if(!layer.length)break;if(layer.length>6000)layer=layer.filter(function(_,i){return i%Math.ceil(layer.length/6000)===0})}
  li=save;return {ok:false}}
 window.__g={load:loadLevel,tick:tick,flip:function(){flipReq=true},restart:restart,P:function(){return P},st:function(){return state},LV:LV,solve:solve,setProg:function(n){prog=n},fr:function(){return frame}};
+
+var dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e});
+function instVis(){var b=$('minst');if(b)b.style.display=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'none':''}
+addEventListener('appinstalled',function(){dip=null;toast('اتثبتت اللعبة');instVis()});
+tap('minst',function(){if(dip){dip.prompt();dip.userChoice.then(function(){dip=null}).catch(function(){})}else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('ihelp').textContent=ios?'على آيفون: اضغط زر المشاركة في سفاري، وبعدين "إضافة إلى الشاشة الرئيسية".':'على أندرويد: افتح قايمة المتصفح ⋮ واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".';$('ihelp').style.display='block'}});
+instVis();
 })();
 </script></body></html>
