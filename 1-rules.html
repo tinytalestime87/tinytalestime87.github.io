@@ -68,7 +68,7 @@ canvas{display:block;background:#07140f;box-shadow:0 0 40px #5dff9e22}
 <div id="rot">لف الموبايل أفقي 📱↔️</div>
 <script>
 (function(){
-var VER='g4-20261201-1900';window.__v=VER;
+var VER='g4-20261201-1920';window.__v=VER;
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),g=cv.getContext('2d');
 var W=960,H=520;
@@ -178,8 +178,8 @@ function rname(id){return CARDS.filter(function(x){return x.id===id})[0]}
 function rtxt(id){var r=rname(id),L=lv(id);return r.t+(L>1?' ('+L+')':'')}
 function endWave(){state='card';E=[];B=[];EB=[];if(P.hp<P.mx)P.hp++;showCards(pend>0?'انتصرت على الزعيم! اختار قاعدة':'المرحلة '+wave+' خلصت: اختار قاعدة');
  try{if(wave>best){best=wave;localStorage.setItem('rw_best',best)}}catch(e){}}
-function showCards(title){var pool=CARDS.filter(function(r){return lv(r.id)<5}),ch=[];while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
- $('ct').textContent=title;var h='';ch.forEach(function(r){var L=lv(r.id)+1;h+='<button class="card'+(r.mix?' mix':r.bad?' bad':'')+'" data-id="'+r.id+'">'+r.t+(L>1?' ⬆ مستوى '+L:' (جديدة)')+'<small>'+r.d(L)+'</small></button>'});$('cl').innerHTML=h;
+function showCards(title){var pool=CARDS.filter(function(r){return lv(r.id)<5}),ch=[];['good','bad','mix'].forEach(function(k){var p=pool.filter(function(r){return (r.mix?'mix':r.bad?'bad':'good')===k});if(p.length){var c=p[Math.floor(Math.random()*p.length)];ch.push(c);pool.splice(pool.indexOf(c),1)}});while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}ch.sort(function(){return Math.random()-.5});
+ $('ct').textContent=title;var h='';ch.forEach(function(r){var L=lv(r.id)+1;h+='<button class="card'+(r.mix?' mix':r.bad?' bad':'')+'" data-id="'+r.id+'">'+(r.mix?'⚖ مزيج: ':r.bad?'☠ عيب: ':'✅ ميزة: ')+r.t+(L>1?' ⬆ مستوى '+L:' (جديدة)')+'<small>'+r.d(L)+'</small></button>'});$('cl').innerHTML=h;
  [].forEach.call($('cl').querySelectorAll('.card'),function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-id'))})});$('cards').style.display='flex';ctl(false);$('bmenu').style.display=''}
 function pick(id){rl[id]=lv(id)+1;if(rules.indexOf(id)<0)rules.push(id);recalc();shield=has('shield');snd('card');
  if(pend>0){pend--;showCards('قاعدة إضافية من الزعيم');return}
