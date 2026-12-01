@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>الظل البطل</title>
-<meta name="theme-color" content="#1c0f2e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1c0f2e">
 <meta name="description" content="لعبة ألغاز 2D: انت ظل صغير، حرّك الشمس عشان الضل يوصّلك للبوابة.">
 <meta property="og:title" content="الظل البطل">
 <meta property="og:description" content="انت ظل صغير: حرّك الشمس واعدّي من ضل لضل.">
@@ -40,6 +40,7 @@ canvas{display:block;background:#1c0f2e;box-shadow:0 0 40px #ffb34722}
 #priv h2{color:#ffb347;font-size:20px;margin:16px 0 4px}
 #priv .en{direction:ltr;text-align:left;border-top:1px solid #fff3;margin-top:24px;padding-top:8px}
 #msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;background:#000a;border-radius:12px;padding:8px 18px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+.ov{justify-content:safe center}@media (max-height:460px){.ov h1{font-size:28px}.ov{gap:5px;padding:8px}.btn{padding:8px 22px;font-size:17px}.btn.s{padding:6px 14px;font-size:14px}}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="960" height="520"></canvas></div>
 <div id="msg"></div>
@@ -48,7 +49,7 @@ canvas{display:block;background:#1c0f2e;box-shadow:0 0 40px #ffb34722}
 <div class="ov" id="menu" style="display:flex"><h1>الظل <b>البطل</b></h1>
 <p>انت ظل صغير، والشمس بتحرق. حرّك الشمس عشان ضل الأعمدة يعدّيك من ضل لضل لحد البوابة.</p>
 <div class="row2"><button class="btn" id="mplay">العب</button><button class="btn s" id="mlv">المراحل</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
-<div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
+<div class="row2"><button class="btn s" id="minst">⬇ ثبّت اللعبة</button></div><div id="ihelp" style="display:none;font-size:14px;max-width:520px;color:#ffe9a0"></div><div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
 <a href="#privacy" id="mpriv" style="color:#9be8ff;font-size:13px">سياسة الخصوصية</a>
 <div id="ver" style="font-size:12px;color:#fff8"></div></div>
 <div class="ov" id="how"><h1>طريقة اللعب</h1>
@@ -68,7 +69,7 @@ canvas{display:block;background:#1c0f2e;box-shadow:0 0 40px #ffb34722}
 <div id="rot">لف الموبايل أفقي 📱↔️</div>
 <script>
 (function(){
-var VER='g3-20261201-1640';window.__v=VER;
+var VER='g3-20261201-2140';window.__v=VER;
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),g=cv.getContext('2d');
 var FY=440,LY=50,HS=2.7,LS=3.4,HW=22,EX=900;
@@ -186,5 +187,11 @@ $('ver').textContent='النسخة '+VER.split('-')[0];ctl(false);
 document.addEventListener('visibilitychange',function(){last=0});
 requestAnimationFrame(loop);
 window.__g={load:loadLevel,tick:tick,S:function(){return S},st:function(){return state},LV:LV,setProg:function(n){prog=n},solve:solve,go:function(path){var st=state;path.forEach(function(m){for(var k=0;k<10;k++)tick(m[0],m[1])})}};
+
+var dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e});
+function instVis(){var b=$('minst');if(b)b.style.display=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'none':''}
+addEventListener('appinstalled',function(){dip=null;toast('اتثبتت اللعبة');instVis()});
+tap('minst',function(){if(dip){dip.prompt();dip.userChoice.then(function(){dip=null}).catch(function(){})}else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('ihelp').textContent=ios?'على آيفون: اضغط زر المشاركة في سفاري، وبعدين "إضافة إلى الشاشة الرئيسية".':'على أندرويد: افتح قايمة المتصفح ⋮ واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".';$('ihelp').style.display='block'}});
+instVis();
 })();
 </script></body></html>
