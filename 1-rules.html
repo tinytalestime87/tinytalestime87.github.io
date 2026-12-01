@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>لعبة القواعد</title>
-<meta name="theme-color" content="#07140f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="القواعد"><meta name="theme-color" content="#07140f">
 <meta name="description" content="لعبة بقاء 2D: كل موجة بتختار قاعدة جديدة بتغيّر اللعب كله.">
 <meta property="og:title" content="لعبة القواعد">
 <meta property="og:description" content="كل موجة تختار قاعدة جديدة وتتغير اللعبة.">
@@ -41,17 +41,20 @@ canvas{display:block;background:#07140f;box-shadow:0 0 40px #5dff9e22}
 #priv .en{direction:ltr;text-align:left;border-top:1px solid #fff3;margin-top:24px;padding-top:8px}
 #msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;background:#000a;border-radius:12px;padding:8px 18px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
 #cards{gap:10px}.card{width:min(560px,86vw);border:2px solid #5dff9e88;background:#0e2a1fee;color:#fff;border-radius:14px;padding:10px 14px;font:700 17px inherit;font-family:inherit;text-align:right}.card small{display:block;font-weight:500;color:#9bffcf;font-size:13px;margin-top:2px}.card.mix{border-color:#ffd23daa}.card.mix small{color:#ffe9a0}.card.bad{border-color:#ff5d8a88}.card.bad small{color:#ffb0c4}
+.hc{border:2px solid;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}#bpz{left:calc(max(10px,env(safe-area-inset-left)) + 52px)}
+.ov{justify-content:safe center}@media (max-height:460px){.ov h1{font-size:26px}.ov{gap:5px;padding:8px}#menu p{display:none}.btn{padding:8px 22px;font-size:17px}.btn.s{padding:6px 14px;font-size:14px}.hc{font-size:11px;padding:2px 8px}#menu .row2{gap:6px}}
 </style></head><body>
 <div id="wrap"><canvas id="c" width="960" height="520"></canvas></div>
 <div id="msg"></div>
 <button class="cb" id="bl" style="display:none">◀</button><button class="cb" id="br" style="display:none">▶</button><button class="cb" id="bk" style="display:none">K</button><button class="cb" id="bj" style="display:none">J</button>
-<button class="tb" id="brs">↻ المرحلة</button><button class="tb" id="bmenu">☰</button>
+<button class="tb" id="brs">↻ المرحلة</button><button class="tb" id="bmenu">☰</button><button class="tb" id="bpz" style="left:64px">⏸</button>
 <div class="ov" id="menu" style="display:flex"><h1>لعبة <b>القواعد</b></h1>
 <p>انج من الأعداء. كل موجة بتختار قاعدة من 3، والقواعد بتتراكم وبتغيّر اللعبة، مرة لصالحك ومرة ضدك.</p>
-<div class="row2"><button class="btn" id="mplay">العب</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
-<div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
+<div class="row2"><button class="btn" id="mcont" style="display:none;background:#ffd23d;box-shadow:0 5px 0 #a8870f"></button><button class="btn" id="mplay">لعبة جديدة</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
+<div id="mbest" style="font-weight:800;color:#ffd23d"></div><div id="mhouses" class="row2"></div><div id="mstat" style="font-size:13px;color:#9be8ff"></div><div class="row2"><button class="btn s" id="minst">⬇ ثبّت اللعبة</button></div><div id="ihelp" style="display:none;font-size:14px;max-width:520px;color:#ffe9a0"></div><div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
 <a href="#privacy" id="mpriv" style="color:#9be8ff;font-size:13px">سياسة الخصوصية</a>
 <div id="ver" style="font-size:12px;color:#fff8"></div></div>
+<div class="ov" id="pz"><h1>⏸ إيقاف مؤقت</h1><div class="row2"><button class="btn" id="pres">كمّل</button><button class="btn s" id="pmenu">القائمة</button></div></div>
 <div class="ov" id="how"><h1>طريقة اللعب</h1>
 <p>١) اسحب صباعك على الشاشة عشان تتحرك (أو WASD / الأسهم). الضرب أوتوماتيك على أقرب عدو.<br>٢) كل 20 ثانية بتخلص مرحلة وبتختار قاعدة من 3 (فيه 160+ قاعدة). كل 10 مراحل بيجيلك زعيم، وبعده بتختار قاعدتين.<br>٣) القواعد بتتراكم: بعضها بيقويك وبعضها بيصعّب اللعب.<br>٤) عيش أكبر عدد مراحل. فيه أعداء بأشكال وقدرات مختلفة، وعوائق وحفر نار. أحسن نتيجة بتتحفظ.</p>
 <button class="btn" id="hok">تمام</button></div>
@@ -68,7 +71,7 @@ canvas{display:block;background:#07140f;box-shadow:0 0 40px #5dff9e22}
 <div id="rot">لف الموبايل أفقي 📱↔️</div>
 <script>
 (function(){
-var VER='g4-20261201-2040';window.__v=VER;
+var VER='g4-20261201-2130';window.__v=VER;
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),g=cv.getContext('2d');
 var W=960,H=520;
@@ -108,9 +111,13 @@ var shT=0,rgT=0,stT=0,shield=0,rules=[],P,B,E,PT,wave,wt,kills,state='menu',fram
 try{best=+localStorage.getItem('rw_best')||0;sndOn=localStorage.getItem('rw_snd')!=='0'}catch(e){}
 function has(id){return tot[id]||0}
 function reset(){P={x:W/2,y:H/2,hp:5,mx:5};B=[];E=[];PT=[];wave=1;wt=0;rules=[];rl={};tot={};EB=[];boss=null;pend=0;shT=0;rgT=0;stT=0;kills=0;frame=0;inv=0;healC=0;novaT=0;shrink=0;fireT=0;spT=0;state='play'}
-function snapRound(){SN={hp:P.hp,mx:P.mx,wave:wave,rl:JSON.parse(JSON.stringify(rl)),rules:rules.slice(),kills:kills}}
+var STAT={games:0,kills:0,bosses:0};try{STAT=Object.assign(STAT,JSON.parse(localStorage.getItem('rw4_stat')||'{}'))}catch(e){}
+function saveStat(){try{localStorage.setItem('rw4_stat',JSON.stringify(STAT))}catch(e){}}
+function saveRun(){try{if(SN)localStorage.setItem('rw4_save',JSON.stringify(SN))}catch(e){}}
+function loadRun(){try{var d=JSON.parse(localStorage.getItem('rw4_save')||'null');if(d&&d.wave&&d.rl&&d.rules&&d.mx)return d}catch(e){}return null}
+function snapRound(){SN={hp:P.hp,mx:P.mx,wave:wave,rl:JSON.parse(JSON.stringify(rl)),rules:rules.slice(),kills:kills};saveRun()}
 function restartRound(){if(!SN||state==='menu'){newGame();return}P={x:W/2,y:H/2,hp:SN.hp,mx:SN.mx};B=[];E=[];PT=[];EB=[];boss=null;pend=0;wave=SN.wave;wt=0;rl=JSON.parse(JSON.stringify(SN.rl));rules=SN.rules.slice();kills=SN.kills;frame=0;inv=0;healC=0;novaT=0;shrink=0;fireT=0;spT=30;shT=0;rgT=0;stT=0;recalc();shield=has('shield');state='play';$('win').style.display='none';$('cards').style.display='none';ctl(true);genObs();if(wave%10===0)spawnBoss();toast(curH().n+' · أعدنا المرحلة '+wave)}
-function newGame(){reset();genObs();snapRound();$('win').style.display='none';$('cards').style.display='none';ctl(true);toast('الموجة 1')}
+function newGame(){reset();genObs();STAT.games++;endWave.k=0;saveStat();snapRound();$('win').style.display='none';$('cards').style.display='none';ctl(true);toast('الموجة 1')}
 var AC=null;function ainit(){if(AC||!sndOn)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
 function tn(t,f0,f1,d,v,dl){if(!AC||!sndOn)return;var s=AC.currentTime+(dl||0),o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),s+d);gg.gain.setValueAtTime(v,s);gg.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(gg);gg.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
 function snd(k){if(k==='shot')tn('square',700,400,.05,.025);else if(k==='hit')tn('sawtooth',200,60,.2,.08);else if(k==='kill')tn('triangle',400,800,.08,.05);else if(k==='nova')tn('sine',200,40,.4,.12);else if(k==='card')tn('triangle',500,900,.15,.1);else if(k==='die'){tn('sawtooth',300,40,.6,.12)}}
@@ -141,7 +148,7 @@ function bossTick(){var b=boss;b.t++;var dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,d
  else{b.x+=dx/d*.55;b.y+=dy/d*.55;if(b.t%150===0){for(var i=0;i<2+Math.floor(lvl/2);i++)E.push({x:b.x+(i-1)*30,y:b.y+30,hp:2+lvl,r:12,sp:1.4,k:'grunt',mini:1,ft:0})}if(b.t%190===0)ring(8+lvl,2.2,0)}
  b.x=Math.max(bd.x0+b.r,Math.min(bd.x1-b.r,b.x));b.y=Math.max(bd.y0+b.r,Math.min(bd.y1-b.r,b.y));
  if(d<b.r+11)hurt()}
-function bossHit(dm){if(!boss)return;boss.hp-=dm;if(boss.hp<=0){burst(boss.x,boss.y,'#ffd23d',60);burst(boss.x,boss.y,'#ff5d8a',40);shake=14;snd('nova');kills+=10;boss=null;EB=[];pend=1;P.hp=P.mx;endWave()}}
+function bossHit(dm){if(!boss)return;boss.hp-=dm;if(boss.hp<=0){burst(boss.x,boss.y,'#ffd23d',60);burst(boss.x,boss.y,'#ff5d8a',40);shake=14;snd('nova');kills+=10;STAT.bosses++;saveStat();boss=null;EB=[];pend=1;P.hp=P.mx;endWave()}}
 function spawn(side){if(E.length>=140)return;side=side===undefined?Math.floor(Math.random()*4):side;var x,y;if(side===0){x=Math.random()*W;y=-10}else if(side===1){x=Math.random()*W;y=H+10}else if(side===2){x=-10;y=Math.random()*H}else{x=W+10;y=Math.random()*H}
  var bg=has('big'),sw=has('swarm');var hp=Math.max(1,Math.floor(1+wave/3));if(sw)hp=1;hp+=2*bg+has('armor');
  var sp=(1.0+wave*.05)*(1+.3*has('fast'))*(bg?Math.max(.45,1-.12*bg):1)*(1-Math.min(.6,.12*has('freeze')));var dash=Math.random()<Math.min(.8,.2*has('dasher'));
@@ -186,7 +193,7 @@ function tick(){
  if(!boss&&wave%10!==0&&wt>=1200){endWave()}}
 function rname(id){return CARDS.filter(function(x){return x.id===id})[0]}
 function rtxt(id){var r=rname(id),L=lv(id);return r.t+(L>1?' ('+L+')':'')}
-function endWave(){state='card';E=[];B=[];EB=[];if(P.hp<P.mx)P.hp++;showCards(pend>0?'انتصرت على الزعيم! اختار قاعدة':'المرحلة '+wave+' خلصت: اختار قاعدة');
+function endWave(){STAT.kills+=kills-(endWave.k||0);endWave.k=kills;saveStat();state='card';E=[];B=[];EB=[];if(P.hp<P.mx)P.hp++;showCards(pend>0?'انتصرت على الزعيم! اختار قاعدة':'المرحلة '+wave+' خلصت: اختار قاعدة');
  try{if(wave>best){best=wave;localStorage.setItem('rw_best',best)}}catch(e){}}
 function showCards(title){var pool=CARDS.filter(function(r){return lv(r.id)<5}),ch=[];['good','bad','mix'].forEach(function(k){var p=pool.filter(function(r){return (r.mix?'mix':r.bad?'bad':'good')===k});if(p.length){var c=p[Math.floor(Math.random()*p.length)];ch.push(c);pool.splice(pool.indexOf(c),1)}});while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}ch.sort(function(){return Math.random()-.5});
  $('ct').textContent=title;var h='';ch.forEach(function(r){var L=lv(r.id)+1;h+='<button class="card'+(r.mix?' mix':r.bad?' bad':'')+'" data-id="'+r.id+'">'+(r.mix?'⚖ مزيج: ':r.bad?'☠ عيب: ':'✅ ميزة: ')+r.t+(L>1?' ⬆ مستوى '+L:' (جديدة)')+'<small>'+r.d(L)+'</small></button>'});$('cl').innerHTML=h;
@@ -216,7 +223,7 @@ function draw(){T++;g.save();if(shake>0){g.translate((Math.random()-.5)*shake,(M
  }
  g.restore();
  if(P){g.textAlign='right';g.font='700 18px "Noto Kufi Arabic",Tahoma,sans-serif';g.fillStyle='#fff';g.fillText(curH().n+' · المرحلة '+wave,W-120,34);
-  for(var i=0;i<P.mx;i++){g.fillStyle=i<P.hp?'#ff5d8a':'rgba(255,255,255,.18)';g.font='20px sans-serif';g.textAlign='left';g.fillText('♥',24+i*24,34)}
+  for(var i=0;i<P.mx;i++){g.fillStyle=i<P.hp?'#ff5d8a':'rgba(255,255,255,.18)';g.font='20px sans-serif';g.textAlign='left';g.fillText('♥',112+i*24,34)}
   g.fillStyle='rgba(255,255,255,.15)';g.fillRect(W/2-100,22,200,6);if(boss){g.fillStyle='#ff5d8a';g.fillRect(W/2-100,22,200*Math.max(0,boss.hp/boss.mx),6);g.fillStyle='#ffd0dc';g.font='700 12px sans-serif';g.textAlign='center';g.fillText('زعيم',W/2,48)}else{g.fillStyle='#5dff9e';g.fillRect(380,22,200*Math.min(1,wt/1200),6)}
   g.textAlign='center';g.font='600 13px "Noto Kufi Arabic",Tahoma,sans-serif';g.fillStyle='#9bffcf';g.fillText(rules.length?(rules.length>4?'... ':'')+rules.slice(-4).map(rtxt).join(' · '):'مفيش قواعد لسه',W/2,H-26)}}
 var acc=0,last=0;
@@ -230,14 +237,25 @@ function fit(){var co=matchMedia('(pointer:coarse)').matches,nw=Math.max(760,Mat
 addEventListener('resize',fit);fit();
 function tap(id,fn){$(id).addEventListener('click',function(e){ainit();fn();e.preventDefault()})}
 function goFull(){try{var d=document.documentElement;if(!document.fullscreenElement&&!navigator.standalone&&d.requestFullscreen)d.requestFullscreen().catch(function(){});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
-function ctl(on){['brs','bmenu'].forEach(function(i){$(i).style.display=on?'':'none'})}
-function showMenu(){state='menu';$('menu').style.display='flex';ctl(false);$('win').style.display='none';$('cards').style.display='none';$('mbest').textContent=best?'أحسن مرحلة: '+best:''}
+function ctl(on){['brs','bmenu','bpz'].forEach(function(i){$(i).style.display=on?'':'none'})}
+function fillMenu(){var d=loadRun(),c=$('mcont');if(d){c.style.display='';c.textContent='كمّل: المرحلة '+d.wave+' · '+HOUSES[Math.floor((d.wave-1)/10)%HOUSES.length].n}else c.style.display='none';
+ var hb=Math.floor((Math.max(1,best)-1)/10),hs='';HOUSES.forEach(function(H,i){var on=best>0&&(i<=hb||best>50);hs+='<span class="hc" style="border-color:'+(on?H.ln:'#fff3')+';color:'+(on?H.ln:'#fff6')+'">'+(on?H.n:'🔒 '+H.n)+'</span>'});$('mhouses').innerHTML=hs;
+ $('mstat').textContent='ألعاب: '+STAT.games+' · قتلى: '+STAT.kills+' · زعماء: '+STAT.bosses;
+ var inst=$('minst');inst.style.display=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'none':''}
+function showMenu(){state='menu';$('menu').style.display='flex';ctl(false);$('win').style.display='none';$('cards').style.display='none';$('mbest').textContent=best?'أحسن مرحلة: '+best:'';fillMenu()}
+function contRun(){var d=loadRun();if(!d){play();return}$('menu').style.display='none';$('how').style.display='none';goFull();SN=d;state='play';restartRound()}
 function play(){$('menu').style.display='none';$('how').style.display='none';goFull();newGame()}
-tap('mplay',function(){var first=false;try{first=!localStorage.getItem('rw_seen');localStorage.setItem('rw_seen','1')}catch(e){}if(first)$('how').style.display='flex';else play()});
+tap('mcont',contRun);tap('mplay',function(){var first=false;try{first=!localStorage.getItem('rw_seen');localStorage.setItem('rw_seen','1')}catch(e){}if(first)$('how').style.display='flex';else play()});
 tap('hok',function(){$('how').style.display='none';play()});
 tap('mhow',function(){$('how').style.display='flex'});
 tap('msnd',function(){sndOn=!sndOn;try{localStorage.setItem('rw_snd',sndOn?'1':'0')}catch(e){}$('msnd').textContent='الصوت: '+(sndOn?'شغّال':'مقفول')});$('msnd').textContent='الصوت: '+(sndOn?'شغّال':'مقفول');
 tap('mshare',function(){var u=location.href.split('#')[0],t='لعبة القواعد: كل موجة بتختار قاعدة جديدة وتتغير اللعبة!';if(navigator.share)navigator.share({title:'لعبة القواعد',text:t,url:u}).catch(function(){});else try{navigator.clipboard.writeText(u);toast('اتنسخ الرابط')}catch(e){}});
+function pauseOn(){if(state==='play'){state='pause';$('pz').style.display='flex'}}
+function pauseOff(){if(state==='pause'){state='play';$('pz').style.display='none'}}
+tap('bpz',pauseOn);tap('pres',pauseOff);tap('pmenu',function(){$('pz').style.display='none';showMenu()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)pauseOn()});
+addEventListener('keydown',function(e){if(e.code==='KeyP'||e.code==='Escape'){state==='pause'?pauseOff():pauseOn()}});
+if(navigator.vibrate){var _h=hurt;hurt=function(){var h0=P&&P.hp;_h();if(P&&P.hp<h0)try{navigator.vibrate(40)}catch(e){}}}
 tap('brs',restartRound);tap('bmenu',showMenu);tap('wagain',function(){restartRound()});
 function privOn(){$('priv').style.display=location.hash==='#privacy'?'flex':'none'}
 addEventListener('hashchange',privOn);privOn();$('pback').addEventListener('click',function(){location.hash='';privOn()});
@@ -249,3 +267,8 @@ requestAnimationFrame(loop);
 window.__g={inside:function(){var c=0;E.forEach(function(e){if(hitRect(e.x,e.y,e.r*.5))c++});return c},stage:function(n){wave=n;wt=0;state='play';spT=30;EB=[];genObs();boss=null;if(wave%10===0)spawnBoss()},boss:function(){return boss},hp:function(h){P.hp=h;P.mx=Math.max(P.mx,h)},ob:function(){return OB.length+'/'+PITS.length},EBn:function(){return EB.length},rl:function(){return rl},RULES:RULES,reset:reset,tick:tick,st:function(){return state},S:function(){return {P:P,E:E.length,wave:wave,rules:rules,kills:kills}},add:function(id,L){rl[id]=L||1;if(rules.indexOf(id)<0)rules.push(id);recalc()},end:endWave,pick:pick,setPos:function(x,y){P.x=x;P.y=y}};
 })();
 </script></body></html>
+
+var dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e});
+addEventListener('appinstalled',function(){dip=null;toast('اتثبتت اللعبة');fillMenu()});
+tap('minst',function(){if(dip){dip.prompt();dip.userChoice.then(function(){dip=null}).catch(function(){})}else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('ihelp').textContent=ios?'على آيفون: اضغط زر المشاركة (المربع والسهم) في سفاري، وبعدين "إضافة إلى الشاشة الرئيسية".':'على أندرويد: افتح قايمة المتصفح ⋮ واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".';$('ihelp').style.display='block'}});
+fillMenu();
