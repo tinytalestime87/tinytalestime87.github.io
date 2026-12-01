@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>مزرعة الكواكب</title>
+<meta name="theme-color" content="#07140f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="سيميوليتر مزرعة فضائية: ازرع نباتات غريبة على كواكب مختلفة، بيعها وطوّر سفينتك.">
+<meta property="og:title" content="مزرعة الكواكب"><meta property="og:description" content="سيميوليتر مزرعة فضائية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307140f'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%2385ff9e'/%3E%3Ctext x='32' y='41' font-size='26' text-anchor='middle'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#07140f;color:#fff;font-family:"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg,#0a1a14);transition:background .5s}
+#top{display:flex;gap:6px;align-items:center;padding:5px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));font-weight:800;font-size:14px;z-index:2;flex-wrap:nowrap;overflow:hidden}
+#top .sp{flex:1}
+.pill{background:#ffffff1c;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tb{border:2px solid #ffffff44;background:#0008;color:#fff;border-radius:12px;padding:3px 9px;font:700 14px inherit;font-family:inherit;white-space:nowrap}
+#mid{flex:1;display:flex;gap:8px;min-height:0;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+#pl{display:flex;flex-direction:column;gap:6px;width:92px;justify-content:center}
+.pt{border:2px solid #ffffff33;background:#ffffff12;border-radius:12px;padding:5px 2px;text-align:center;font:800 12px inherit;font-family:inherit;color:#fff}.pt b{display:block;font-size:24px}.pt.on{border-color:var(--ac,#5dff9e);background:#ffffff26}.pt.lock{opacity:.55;border-style:dashed}
+#field{flex:1;display:grid;gap:8px;align-content:center;justify-content:center;padding:4px}
+.plot{position:relative;width:min(15vw,112px);height:min(25vh,100px);border-radius:18px;background:var(--soil,#3a2a1a);border:3px solid #ffffff22;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(8vh,38px);color:#fff;font-family:inherit}
+.plot:active{transform:scale(.96)}
+.plot small{font-size:11px;font-weight:800;color:#fff}
+.plot .pr{position:absolute;left:8px;right:8px;bottom:5px;height:5px;background:#0006;border-radius:3px;overflow:hidden}.plot .pr i{display:block;height:100%;background:#5dff9e;width:0}
+.plot.rd{border-color:#ffd23d;box-shadow:0 0 14px #ffd23d99;animation:pu 1s infinite}.plot.lk{opacity:.5;border-style:dashed}
+@keyframes pu{50%{transform:scale(1.05)}}
+#seeds{display:flex;gap:6px;justify-content:center;padding:6px 8px;background:#0007;border-top:3px solid #ffffff22;overflow-x:auto}
+.sd{flex:0 0 auto;min-width:78px;border:2px solid #ffffff44;background:#ffffff14;border-radius:12px;padding:3px 6px;text-align:center;color:#fff;font-family:inherit;font-size:12px;font-weight:800}.sd b{display:block;font-size:24px;line-height:1.1}.sd.on{border-color:#5dff9e;background:#5dff9e33}.sd.lock{opacity:.55;border-style:dashed}
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;background:#000a;border-radius:12px;padding:8px 18px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+#met{position:fixed;z-index:15;font-size:44px;display:none;animation:fl 6s linear forwards}
+@keyframes fl{from{top:-40px}to{top:100vh}}
+.ov{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 30%,#1e5a3aee,#050d0af5);display:none;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:12px;overflow:auto;gap:8px}
+.ov h1{margin:0;font-size:38px;color:#85ff9e;text-shadow:0 0 18px #5dff9e88}.ov h1 b{color:#ffd23d}
+.ov p{margin:0;max-width:560px;line-height:1.8;font-size:16px;color:#dfe3ff}
+.btn{border:0;border-radius:14px;padding:11px 30px;font:900 19px inherit;font-family:inherit;background:#5dff9e;color:#07140f;box-shadow:0 5px 0 #1b8a99}
+.btn.s{background:#ffffff22;color:#fff;box-shadow:none;font-size:15px;padding:7px 18px}.btn.y{background:#ffd23d;box-shadow:0 5px 0 #a8870f}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#ups,#mk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(720px,96vw)}
+.up{border:2px solid #5dff9e77;background:#ffffff14;border-radius:14px;padding:8px 6px;color:#fff;font-family:inherit;font-weight:800;font-size:14px}.up small{display:block;font-weight:600;color:#bfe;margin-top:2px;font-size:12px}.up.no{opacity:.45}
+@media (max-height:460px){.ov h1{font-size:26px}.ov{gap:5px;padding:8px}#menu p{display:none}.btn{padding:8px 22px;font-size:17px}.btn.s{padding:6px 14px;font-size:14px}}
+#rot{display:none;position:fixed;inset:0;z-index:100;background:#07140f;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;padding:30px}
+@media (orientation:portrait) and (max-width:700px){#rot{display:flex}}
+</style></head><body>
+<div id="app"><div id="top"><span class="pill" id="coins">🪙 0</span><span class="pill" id="cargo">📦 0/20</span><span class="pill" id="water">💧 10</span><span class="sp"></span><button class="tb" id="bmk">🚀 السوق</button><button class="tb" id="bup">🛠 ترقيات</button><button class="tb" id="bpz">⏸</button></div>
+<div id="mid"><div id="pl"></div><div id="field"></div></div>
+<div id="seeds"></div></div>
+<div id="msg"></div><div id="met">☄️</div>
+<div class="ov" id="menu" style="display:flex"><h1>مزرعة <b>الكواكب</b> 🌱🪐</h1>
+<p>ازرع نباتات فضائية غريبة على كواكب مختلفة، اسقيها، اجمع المحصول وبيعه في السوق بالأسعار اللي بتتغير. طوّر سفينتك وافتح كواكب جديدة.</p>
+<div class="row2"><button class="btn y" id="mcont" style="display:none"></button><button class="btn" id="mplay">مزرعة جديدة</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
+<div id="mstat" style="font-size:13px;color:#9be8ff"></div>
+<div class="row2"><button class="btn s" id="minst">⬇ ثبّت اللعبة</button></div><div id="ihelp" style="display:none;font-size:14px;max-width:520px;color:#ffe9a0"></div>
+<div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
+<div class="row2"><button class="btn s" id="mreset">مسح التقدم</button><a href="#privacy" id="mpriv" style="color:#9be8ff;font-size:13px;align-self:center">سياسة الخصوصية</a></div><div id="ver" style="font-size:12px;color:#fff8"></div></div>
+<div class="ov" id="how"><h1>طريقة اللعب</h1><p>١) اختار بذرة من تحت ودوس على أرض فاضية عشان تزرع.<br>٢) دوس على نبتة بتكبر عشان تسقيها (💧) وتسرّع نموها. لما تلمع ✨ دوس تجمعها.<br>٣) المحصول بيروح للشحنة 📦. من "🚀 السوق" بيع الشحنة، والأسعار بتطلع وتنزل، فبيع لما تعلى ▲.<br>٤) كل كوكب بيحسّن نبتة معينة (⭐). من "🛠 ترقيات" كبّر الشحنة والأراضي وشغّل درونز بتجمع وتزرع لوحدها.<br>٥) دوس على النيزك الدهبي ☄️ لو نزل عشان تاخد مكافأة. النمو بيكمّل وانت مقفول، واللعبة بتتحفظ على جهازك.</p><button class="btn" id="hok">تمام</button></div>
+<div class="ov" id="upm"><h1 style="font-size:26px">🛠 ترقيات المزرعة <span id="upc" style="font-size:18px"></span></h1><div id="ups"></div><button class="btn s" id="upx">رجوع</button></div>
+<div class="ov" id="mkm"><h1 style="font-size:26px">🚀 السوق <span id="mkc" style="font-size:18px"></span></h1><div id="mk"></div><div class="row2"><button class="btn y" id="sell">بيع الشحنة كلها</button><button class="btn s" id="mkx">رجوع</button></div></div>
+<div class="ov" id="pz"><h1>⏸ إيقاف مؤقت</h1><div class="row2"><button class="btn" id="pres">كمّل</button><button class="btn s" id="pmenu">القائمة</button></div></div>
+<div class="ov" id="priv" style="align-items:flex-start;justify-content:flex-start"><div style="max-width:640px;margin:0 auto;text-align:right"><h1 style="font-size:28px">سياسة الخصوصية: مزرعة الكواكب</h1><p>آخر تحديث: ١ ديسمبر ٢٠٢٦</p>
+<h2 style="color:#85ff9e;font-size:20px">الخلاصة</h2><p>اللعبة مش بتجمع أي بيانات عنك، ومفيهاش حسابات ولا إعلانات ولا أدوات تتبع.</p>
+<h2 style="color:#85ff9e;font-size:20px">اللي بيتخزن على جهازك</h2><p>تقدّم المزرعة (الفلوس والمحصول والترقيات)، وأحسن نتيجة، وإعداد الصوت، في تخزين المتصفح على جهازك بس. مبيتبعتوش لأي مكان، وتقدر تمسحهم من زر "مسح التقدم" أو من إعدادات المتصفح.</p>
+<h2 style="color:#85ff9e;font-size:20px">الاستضافة والمشاركة</h2><p>اللعبة مستضافة على GitHub Pages، وممكن تسجل بيانات تقنية عادية حسب سياسة GitHub، واللعبة نفسها مش بتستقبلها. مفيش مشاركة بيانات مع أي طرف تالت. زر المشاركة بيفتح قايمة المشاركة في جهازك أو بينسخ الرابط بس.</p>
+<h2 style="color:#85ff9e;font-size:20px">الأطفال</h2><p>اللعبة مناسبة لكل الأعمار، بدون عنف ولا لغة مسيئة، ومش بتطلب أي معلومات شخصية.</p>
+<h2 style="color:#85ff9e;font-size:20px">تواصل</h2><p><a href="https://github.com/tinytalestime87/tinytalestime87.github.io/issues" style="color:#9be8ff">github.com/tinytalestime87/tinytalestime87.github.io/issues</a></p>
+<div style="direction:ltr;text-align:left;border-top:1px solid #fff3;margin-top:24px;padding-top:8px"><h2 style="color:#85ff9e;font-size:20px">Privacy Policy: Planet Farm (مزرعة الكواكب)</h2><p style="max-width:none">Last updated: December 1, 2026. This game collects, transmits and sells no personal data. There are no accounts, ads or analytics. Your farm progress, best score and sound setting are stored only in your browser's local storage on your device and can be erased with the in-game reset button or your browser settings. The game is hosted on GitHub Pages, which may keep standard technical logs under GitHub's own policy; the game does not receive them. Contact: github.com/tinytalestime87/tinytalestime87.github.io/issues</p></div>
+<p><button class="btn" id="pback">رجوع</button></p></div></div>
+<div class="ov" id="rsm"><h1 style="font-size:26px">مسح كل التقدم؟</h1><p>المزرعة والفلوس والترقيات هتتمسح ومش هترجع.</p><div class="row2"><button class="btn" id="rsy" style="background:#ff5d8a;box-shadow:0 5px 0 #8a1b3c">امسح</button><button class="btn s" id="rsn">لأ</button></div></div>
+<div id="rot">لف الموبايل أفقي 📱↔️</div>
+<script>
+(function(){
+var VER='g5-20261201-2330';window.__v=VER;
+function $(i){return document.getElementById(i)}
+$('ver').textContent='النسخة '+VER.split('-')[0];
+var CR=[{e:'🌵',n:'كاكتوس نجمي',sc:4,t:20,p:14,u:0},{e:'🍄',n:'فطر مضيء',sc:14,t:40,p:48,u:500},{e:'🪻',n:'زهرة الجاذبية',sc:50,t:70,p:175,u:3000},{e:'🍇',n:'عنب الثقب الأسود',sc:180,t:130,p:640,u:14000},{e:'🌳',n:'شجرة الزمن',sc:700,t:260,p:2600,u:60000}];
+var PL=[{n:'القمر الأخضر',e:'🌕',bg:'#0a2218',soil:'#3a2a1a',ac:'#5dff9e',b:0,c:0},{n:'المريخ',e:'🔴',bg:'#2a110a',soil:'#5a2a1a',ac:'#ff7a3d',b:1,c:1500},{n:'بلوتو الجليدي',e:'🧊',bg:'#0a1a2a',soil:'#2a3a4a',ac:'#5de0ff',b:2,c:12000},{n:'سديم الذهب',e:'✨',bg:'#221a08',soil:'#4a3a12',ac:'#ffd23d',b:3,c:60000}];
+var UP=[{id:'cargo',n:'شحنة أكبر',d:'+15 مكان في السفينة',b:90,m:15},{id:'plots',n:'أراضي أكتر',d:'+1 أرض في كل كوكب (لحد 9)',b:250,m:6,x:2},{id:'water',n:'خزان مية',d:'+5 مية وتتجدد أسرع',b:120,m:10},{id:'soil',n:'تربة غنية',d:'+15% سرعة نمو',b:180,m:12},{id:'auto',n:'سفينة تجارة آلية',d:'بتبيع الشحنة لوحدها لما تتملي (بسعر -10%)',b:4000,m:1},{id:'drone',n:'درون 🤖',d:'بيجمع ويزرع لوحده',b:800,m:8,x:2}];
+var helpT=0,S=null,best=0,sndOn=true,state='menu',cur=0,sel=0,saveT=0,mkT=0,metT=60,botT=0,curTab=0;
+var STAT={games:0,sold:0};
+try{best=+localStorage.getItem('sf_best')||0;sndOn=localStorage.getItem('sf_snd')!=='0';STAT=Object.assign(STAT,JSON.parse(localStorage.getItem('sf_stat')||'{}'))}catch(e){}
+function fresh(st){var f=[];for(var i=0;i<PL.length;i++){f.push([])}return {coins:20,cargo:[0,0,0,0,0],up:{cargo:0,plots:0,water:0,soil:0,drone:0,auto:0},pu:[1,0,0,0],cu:[1,0,0,0,0],pr:[1,1,1,1,1],w:10,star:st||0,pl:f,t:Date.now(),earn:0}}
+function nplots(){return Math.min(9,3+S.up.plots)}
+function ccap(){return 20+15*S.up.cargo}function wcap(){return 10+5*S.up.water}function grow(){return 1+.15*S.up.soil}
+function ucost(u){return Math.round(u.b*Math.pow(u.x||1.6,S.up[u.id]))}
+function load(){try{var d=JSON.parse(localStorage.getItem('sf_save')||'null');if(d&&d.up&&d.pl&&d.cargo&&d.pr){if(!d.up.auto)d.up.auto=0;if(!d.star)d.star=0;return d}}catch(e){}return null}
+function save(){if(!S)return;S.t=Date.now();try{localStorage.setItem('sf_save',JSON.stringify(S));localStorage.setItem('sf_stat',JSON.stringify(STAT));var w=S.earn||0;if(w>best){best=w;localStorage.setItem('sf_best',best)}}catch(e){}}
+var AC=null;function ainit(){if(AC||!sndOn)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
+function tn(f,f2,d,v){if(!AC||!sndOn)return;try{var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
+function snd(k){if(k==='plant')tn(300,500,.08,.05);else if(k==='water')tn(500,300,.12,.04);else if(k==='har')tn(600,1100,.12,.06);else if(k==='sell')tn(500,1300,.3,.07);else if(k==='bad')tn(250,100,.2,.06)}
+function toast(t){var m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.opacity=0},1600)}
+function fmt(n){n=Math.floor(n);return n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':''+n}
+function hide(a){a.forEach(function(i){$(i).style.display='none'})}
+function cargoN(){return S.cargo.reduce(function(a,b){return a+b},0)}
+function sm(){return 1+.25*(S.star||0)}
+function price(i){return Math.round(CR[i].p*S.pr[i]*sm())}
+function plotsOf(pi){var a=S.pl[pi];while(a.length<9)a.push(null);return a}
+function startRun(){state='play';cur=0;sel=0;hide(['menu','how','upm','mkm','pz']);buildTabs();buildSeeds();buildField();theme();upd()}
+function theme(){var p=PL[cur],a=$('app');a.style.setProperty('--bg',p.bg);a.style.setProperty('--soil',p.soil);a.style.setProperty('--ac',p.ac)}
+function buildTabs(){var h='';PL.forEach(function(p,i){h+='<button class="pt'+(i===cur?' on':'')+(S.pu[i]?'':' lock')+'" data-i="'+i+'"><b>'+p.e+'</b>'+(S.pu[i]?p.n:'🔒 '+fmt(p.c))+'</button>'});$('pl').innerHTML=h;[].forEach.call($('pl').children,function(el){el.addEventListener('click',function(){ainit();var i=+el.getAttribute('data-i');if(!S.pu[i]){var p=PL[i];if(i>0&&!S.pu[i-1]){toast('افتح الكوكب اللي قبله الأول');return}if(S.coins>=p.c){S.coins-=p.c;S.pu[i]=1;snd('sell');toast('فتحت '+p.n+'!');save()}else{toast('محتاج '+fmt(p.c)+' 🪙');return}}cur=i;buildTabs();buildField();theme();upd()})})}
+function buildSeeds(){var h='';CR.forEach(function(c,i){h+='<button class="sd'+(i===sel?' on':'')+(S.cu[i]?'':' lock')+'" data-i="'+i+'"><b>'+c.e+'</b>'+(S.cu[i]?c.sc+'🪙':'🔒 '+fmt(c.u))+'</button>'});$('seeds').innerHTML=h;[].forEach.call($('seeds').children,function(el){el.addEventListener('click',function(){ainit();var i=+el.getAttribute('data-i');if(!S.cu[i]){var c=CR[i];if(i>0&&!S.cu[i-1]){toast('افتح البذرة اللي قبلها الأول');return}if(S.coins>=c.u){S.coins-=c.u;S.cu[i]=1;snd('sell');toast('فتحت '+c.n+'!');save()}else{toast('محتاج '+fmt(c.u)+' 🪙');return}}sel=i;buildSeeds();upd()})})}
+function buildField(){var n=nplots(),h='';for(var i=0;i<9;i++)h+='<button class="plot'+(i>=n?' lk':'')+'" data-i="'+i+'"><span class="e"></span><small></small><div class="pr"><i></i></div></button>';$('field').innerHTML=h;$('field').style.gridTemplateColumns='repeat(3,auto)';[].forEach.call($('field').children,function(el){el.addEventListener('click',function(){ainit();tapPlot(+el.getAttribute('data-i'))})})}
+function tapPlot(i){if(state!=='play')return false;if(i>=nplots()){toast('ترقّي "أراضي أكتر" عشان تفتحها');return false}var a=plotsOf(cur),p=a[i];
+ if(!p){var c=CR[sel];if(!S.cu[sel]){toast('البذرة مقفولة');return false}if(S.coins<c.sc){toast('محتاج '+c.sc+' 🪙');snd('bad');return false}S.coins-=c.sc;a[i]={c:sel,g:0};snd('plant');return true}
+ var cr=CR[p.c];if(p.g>=cr.t){return harvest(cur,i)}
+ if(S.w>=1){S.w--;p.g+=cr.t*.15;snd('water');return true}toast('الميه خلصت 💧');return false}
+function harvest(pi,i){var a=plotsOf(pi),p=a[i];if(!p)return false;if(cargoN()>=ccap()){toast('الشحنة مليانة، بيع من السوق 🚀');snd('bad');return false}var bonus=PL[pi].b===p.c||(PL[pi].b===3&&p.c>=3)?2:1;S.cargo[p.c]+=bonus;a[i]=null;snd('har');return true}
+function advance(dt,off){var gm=grow();for(var pi=0;pi<PL.length;pi++){if(!S.pu[pi])continue;var a=plotsOf(pi),n=nplots();for(var i=0;i<n;i++){var p=a[i];if(p){var cr=CR[p.c],pm=(PL[pi].b===p.c?1.5:1);if(p.g<cr.t)p.g=Math.min(cr.t,p.g+dt*gm*pm*(off?.5:1))}}}
+ if(!off){S.w=Math.min(wcap(),S.w+dt/(4/(1+.2*S.up.water)));mkT+=dt;if(mkT>=20){mkT=0;for(var k=0;k<5;k++){var r=S.pr[k]+(Math.random()-.5)*.5;S.pr[k]=Math.max(.6,Math.min(1.7,r+(1-r)*.1))}}
+  if(S.up.auto>0&&cargoN()>=ccap()){var tt=0;for(var q=0;q<5;q++){tt+=S.cargo[q]*price(q)*.9;S.cargo[q]=0}tt=Math.round(tt);S.coins+=tt;S.earn+=tt;toast('السفينة الآلية باعت بـ '+fmt(tt)+' 🪙')}
+  if(S.up.drone>0){botT+=dt;if(botT>=Math.max(1,6-S.up.drone)){botT=0;drone()}}
+  helpT=(helpT||0)+dt;if(helpT>8){helpT=0;if(S.coins<CR[0].sc&&cargoN()===0){var gr=0;for(var h1=0;h1<PL.length;h1++){var ha=plotsOf(h1);for(var h2=0;h2<9;h2++)if(ha[h2])gr=1}if(!gr){S.coins+=10;toast('مساعدة من المجلس: +10 🪙')}}}
+  metT-=dt;if(metT<=0){metT=60+Math.random()*90;meteor()}}
+}
+function drone(){for(var pi=0;pi<PL.length;pi++){if(!S.pu[pi])continue;var a=plotsOf(pi);for(var i=0;i<nplots();i++){var p=a[i];if(p&&p.g>=CR[p.c].t&&cargoN()<ccap()){var c=p.c;harvest(pi,i);if(S.coins>=CR[c].sc){S.coins-=CR[c].sc;a[i]={c:c,g:0}}return}}}}
+function meteor(){if(state!=='play')return;var m=$('met');m.style.left=(10+Math.random()*80)+'vw';m.style.display='block';m.style.animation='none';void m.offsetWidth;m.style.animation='fl 6s linear forwards';clearTimeout(meteor.t);meteor.t=setTimeout(function(){m.style.display='none'},6200)}
+$('met').addEventListener('click',function(){ainit();if(state!=='play')return;var g=Math.round(30+S.earn*.05+Math.random()*40);S.coins+=g;S.earn+=g;this.style.display='none';snd('sell');toast('نيزك دهبي! +'+g+' 🪙')});
+function sell(){var wasMk=state==='mk';var tot=0,n=0;for(var i=0;i<5;i++){tot+=S.cargo[i]*price(i);n+=S.cargo[i];S.cargo[i]=0}if(!n){toast('الشحنة فاضية');return 0}S.coins+=tot;S.earn+=tot;STAT.sold+=n;snd('sell');toast('بعت '+n+' بـ '+fmt(tot)+' 🪙');save();if(wasMk)openMk();upd();return tot}
+function openMk(){state='mk';var h='';for(var i=0;i<5;i++){var pr=S.pr[i],ar=pr>1.15?'▲':pr<.85?'▼':'▬',col=pr>1.15?'#5dff9e':pr<.85?'#ff5d8a':'#fff';h+='<div class="up" style="border-color:'+col+'">'+CR[i].e+' '+CR[i].n+'<small>عندك '+S.cargo[i]+' · السعر '+price(i)+' 🪙 <span style="color:'+col+'">'+ar+'</span></small></div>'}$('mk').innerHTML=h;$('mkc').textContent='📦 '+cargoN()+'/'+ccap();$('mkm').style.display='flex'}
+function openUps(){state='upm';$('upc').textContent='🪙 '+fmt(S.coins);var h='';UP.forEach(function(u){var l=S.up[u.id],mx=l>=u.m,c=ucost(u);h+='<button class="up'+(mx||S.coins<c?' no':'')+'" data-id="'+u.id+'">'+u.n+' (مستوى '+l+(mx?' · أقصى':'')+')<small>'+u.d+'</small><small>'+(mx?'—':fmt(c)+' 🪙')+'</small></button>'});h+='<button class="up'+(S.earn<400000?' no':'')+'" id="pres2" style="grid-column:1/-1;border-color:#ffd23d">🌟 ولادة جديدة (نجوم: '+(S.star||0)+')<small>ابدأ من الأول واكسب +25% على كل البيع لكل نجمة. محتاج أرباح '+fmt(400000)+' 🪙 (عندك '+fmt(S.earn)+')</small></button>';$('ups').innerHTML=h;var pe=$('pres2');if(pe)pe.addEventListener('click',function(){ainit();prestige()});[].forEach.call($('ups').children,function(el){if(el.id)return;el.addEventListener('click',function(){ainit();buyUp(el.getAttribute('data-id'))})});$('upm').style.display='flex'}
+function prestige(){if(S.earn<400000){toast('محتاج أرباح '+fmt(400000)+' 🪙 الأول');return}if(!confirm('تبدأ من الأول وتاخد نجمة 🌟؟'))return;var st=(S.star||0)+1;STAT.stars=Math.max(STAT.stars||0,st);S=fresh(st);S.cu=[1,0,0,0,0];save();$('upm').style.display='none';state='play';cur=0;sel=0;buildTabs();buildSeeds();buildField();theme();toast('نجمة جديدة 🌟 البيع +'+(st*25)+'%')}
+function buyUp(id){var u=UP.filter(function(x){return x.id===id})[0],l=S.up[id];if(l>=u.m){toast('وصلت للأقصى');return}var c=ucost(u);if(S.coins<c){toast('محتاج '+fmt(c)+' 🪙');return}S.coins-=c;S.up[id]++;snd('sell');save();if(id==='plots')buildField();openUps();upd()}
+function upd(){if(!S||state==='menu')return;$('coins').textContent='🪙 '+fmt(S.coins)+((S.star||0)?' · 🌟'+S.star:'');$('coins').title=(S.star||0)+'★';$('cargo').textContent='📦 '+cargoN()+'/'+ccap();$('water').textContent='💧 '+Math.floor(S.w)+'/'+wcap();
+ var a=plotsOf(cur),n=nplots();[].forEach.call($('field').children,function(el,i){if(i>=n){el.className='plot lk';el.children[0].textContent='🔒';el.children[1].textContent='';return}var p=a[i];if(!p){el.className='plot';el.children[0].textContent='＋';el.children[1].textContent=CR[sel].e+' '+CR[sel].sc+'🪙';el.children[2].firstChild.style.width='0';return}var cr=CR[p.c],r=p.g/cr.t,rd=r>=1;el.className='plot'+(rd?' rd':'');el.children[0].textContent=rd?cr.e:(r<.34?'🌱':r<.7?'🪴':cr.e);el.children[1].textContent=rd?'✨ اجمع':(PL[cur].b===p.c?'⭐ ':'')+Math.ceil((cr.t-p.g)/grow()/(PL[cur].b===p.c?1.5:1))+'ث';el.children[2].firstChild.style.width=Math.min(100,r*100)+'%'})}
+function showMenu(){if(state==='play'||state==='pause'||state==='upm'||state==='mk')save();state='menu';$('menu').style.display='flex';var d=load(),c=$('mcont');if(d){c.style.display='';c.textContent='كمّل المزرعة · '+fmt(d.coins)+' 🪙'}else c.style.display='none';$('mstat').textContent='أحسن إجمالي أرباح: '+fmt(best)+' · محصول اتباع: '+STAT.sold;var inst=$('minst');inst.style.display=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'none':''}
+function tap(id,fn){$(id).addEventListener('click',function(e){ainit();fn();e.preventDefault()})}
+tap('mplay',function(){STAT.games++;S=fresh();save();var first=false;try{first=!localStorage.getItem('sf_seen');localStorage.setItem('sf_seen','1')}catch(e){}startRun();if(first){state='pause';$('how').style.display='flex'}});
+tap('mcont',function(){var d=load();if(!d)return;S=d;var el=Math.max(0,(Date.now()-(d.t||Date.now()))/1000);if(el>5)advance(Math.min(el,28800),true);startRun();if(el>60)toast('المزرعة كبرت وانت بره 🌱')});
+tap('hok',function(){$('how').style.display='none';if(state==='pause')state='play'});tap('mhow',function(){$('how').style.display='flex'});
+tap('bup',function(){if(state==='play')openUps()});tap('upx',function(){$('upm').style.display='none';state='play';upd()});
+tap('bmk',function(){if(state==='play')openMk()});tap('mkx',function(){$('mkm').style.display='none';state='play';upd()});tap('sell',sell);
+tap('bpz',function(){if(state==='play'){state='pause';$('pz').style.display='flex'}});tap('pres',function(){$('pz').style.display='none';if(state==='pause')state='play'});tap('pmenu',function(){$('pz').style.display='none';showMenu()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(state==='play'){state='pause';$('pz').style.display='flex'}save()}});addEventListener('pagehide',save);
+tap('msnd',function(){sndOn=!sndOn;try{localStorage.setItem('sf_snd',sndOn?'1':'0')}catch(e){}$('msnd').textContent='الصوت: '+(sndOn?'شغّال':'مقفول')});$('msnd').textContent='الصوت: '+(sndOn?'شغّال':'مقفول');
+tap('mshare',function(){var u=location.href.split('#')[0],t='مزرعة الكواكب: ازرع نباتات فضائية وبيعها!';if(navigator.share)navigator.share({title:'مزرعة الكواكب',text:t,url:u}).catch(function(){});else try{navigator.clipboard.writeText(u);toast('اتنسخ الرابط')}catch(e){}});
+var dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e});
+addEventListener('appinstalled',function(){dip=null;toast('اتثبتت اللعبة');showMenu()});
+tap('minst',function(){if(dip){dip.prompt();dip.userChoice.then(function(){dip=null}).catch(function(){})}else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('ihelp').textContent=ios?'على آيفون: اضغط زر المشاركة في سفاري، وبعدين "إضافة إلى الشاشة الرئيسية".':'على أندرويد: افتح قايمة المتصفح ⋮ واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".';$('ihelp').style.display='block'}});
+function privOn(){$('priv').style.display=location.hash==='#privacy'?'flex':'none'}addEventListener('hashchange',privOn);privOn();$('pback').addEventListener('click',function(){location.hash='';privOn()});$('mpriv').addEventListener('click',function(e){e.preventDefault();location.hash='#privacy'});
+tap('mreset',function(){$('rsm').style.display='flex'});tap('rsn',function(){$('rsm').style.display='none'});tap('rsy',function(){try{localStorage.removeItem('sf_save')}catch(e){}S=null;$('rsm').style.display='none';showMenu();toast('اتمسح التقدم')});
+var last=0;setInterval(function(){var t=Date.now();if(!last)last=t;var dt=Math.min(.25,(t-last)/1000);last=t;if(state==='play'){advance(dt,false);saveT+=dt;if(saveT>5){saveT=0;save()}}upd()},100);
+window.__f={S:function(){return S},adv:advance,tap:tapPlot,sel:function(i){sel=i},cur:function(i){cur=i},sell:sell,buy:buyUp,st:function(){return state},start:function(){S=fresh();startRun()},meteor:meteor,harvest:harvest,drone:drone};
+showMenu();
+})();
+</script></body></html>
