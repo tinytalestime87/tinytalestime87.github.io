@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>قلب الجاذبية</title>
-<meta name="theme-color" content="#0b1030">
+<meta name="theme-color" content="#1a0830">
 <meta name="description" content="لعبة ألغاز 2D: كل مرة بتفشل، نسختك القديمة بتعيد حركتك وتساعدك تفتح الأبواب. كوّن قلب الجاذبية واعدّي المراحل.">
 <meta property="og:title" content="قلب الجاذبية">
 <meta property="og:description" content="لعبة ألغاز 2D: اقلب الجاذبية والمرحلة بتلف.">
@@ -12,32 +12,32 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:#070a1f;color:#fff;font-family:"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,sans-serif;overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-canvas{display:block;background:#0b1030;box-shadow:0 0 40px #5cf2ff22}
+canvas{display:block;background:#1a0830;box-shadow:0 0 40px #ff6bd622}
 .cb{position:fixed;z-index:5;border-radius:50%;border:2px solid #ffffff55;background:#ffffff1c;color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;width:50px;height:50px;font-size:22px;backdrop-filter:blur(2px)}
-.cb.on{background:#5cf2ff66;border-color:#5cf2ff}
+.cb.on{background:#ff6bd666;border-color:#ff6bd6}
 #bl{left:max(6px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
 #br{left:calc(max(6px,env(safe-area-inset-left)) + 56px);bottom:max(10px,env(safe-area-inset-bottom))}
 #bj{right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:84px;height:84px;font-size:30px;background:#ff7cc833;border-color:#ff7cc8}
-.tb{position:fixed;z-index:6;top:max(8px,env(safe-area-inset-top));border:2px solid #ffffff44;background:#0b1030cc;color:#fff;border-radius:12px;padding:8px 12px;font:700 15px inherit;font-family:inherit}
+.tb{position:fixed;z-index:6;top:max(8px,env(safe-area-inset-top));border:2px solid #ffffff44;background:#1a0830cc;color:#fff;border-radius:12px;padding:8px 12px;font:700 15px inherit;font-family:inherit}
 
 #brs{right:max(10px,env(safe-area-inset-right))}
 #bmenu{left:max(10px,env(safe-area-inset-left))}
 .ov{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 30%,#2a1f7aee,#070a1ff5);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;overflow:auto;gap:8px}
-.ov h1{margin:0;font-size:40px;color:#5cf2ff;text-shadow:0 0 18px #5cf2ff88}
+.ov h1{margin:0;font-size:40px;color:#ff6bd6;text-shadow:0 0 18px #ff6bd688}
 .ov h1 b{color:#b07cff}
 .ov p{margin:0;max-width:560px;line-height:1.8;font-size:16px;color:#dfe3ff}
-.btn{border:0;border-radius:14px;padding:12px 34px;font:900 20px inherit;font-family:inherit;background:#5cf2ff;color:#0b1030;box-shadow:0 5px 0 #1b8a99}
+.btn{border:0;border-radius:14px;padding:12px 34px;font:900 20px inherit;font-family:inherit;background:#ff6bd6;color:#1a0830;box-shadow:0 5px 0 #1b8a99}
 .btn.s{background:#ffffff22;color:#fff;box-shadow:none;font-size:15px;padding:8px 20px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #lvs{display:grid;grid-template-columns:repeat(3,110px);gap:10px;margin:8px 0}
-.lv{border:2px solid #5cf2ff77;background:#ffffff14;border-radius:14px;padding:10px 4px;font-weight:800;font-size:15px}
-.lv small{display:block;font-weight:600;color:#9be8ff;margin-top:2px;font-size:12px}
+.lv{border:2px solid #ff6bd677;background:#ffffff14;border-radius:14px;padding:10px 4px;font-weight:800;font-size:15px}
+.lv small{display:block;font-weight:600;color:#ffc2f0;margin-top:2px;font-size:12px}
 .lv.lock{opacity:.35}
 #rot{display:none;position:fixed;inset:0;z-index:100;background:#070a1f;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;padding:30px}
 @media (orientation:portrait) and (max-width:700px){#rot{display:flex}}
 #priv{align-items:flex-start;justify-content:flex-start}
 #priv .box{max-width:640px;margin:0 auto;text-align:right}
-#priv h2{color:#5cf2ff;font-size:20px;margin:16px 0 4px}
+#priv h2{color:#ff6bd6;font-size:20px;margin:16px 0 4px}
 #priv .en{direction:ltr;text-align:left;border-top:1px solid #fff3;margin-top:24px;padding-top:8px}
 #msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;background:#000a;border-radius:12px;padding:8px 18px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
 </style></head><body>
@@ -49,11 +49,11 @@ canvas{display:block;background:#0b1030;box-shadow:0 0 40px #5cf2ff22}
 <p>لمسة واحدة بتقلب الجاذبية والمرحلة كلها بتلف. امشي على الأرض أو على السقف، اعدّي الشوك والمناشير، ووصّل للبوابة الدهبية.</p>
 <div class="row2"><button class="btn" id="mplay">العب</button><button class="btn s" id="mlv">المراحل</button><button class="btn s" id="mhow">طريقة اللعب</button></div>
 <div class="row2"><button class="btn s" id="msnd">الصوت: شغّال</button><button class="btn s" id="mshare">مشاركة اللعبة</button></div>
-<a href="#privacy" id="mpriv" style="color:#9be8ff;font-size:13px">سياسة الخصوصية</a>
+<a href="#privacy" id="mpriv" style="color:#ffc2f0;font-size:13px">سياسة الخصوصية</a>
 <div id="ver" style="font-size:12px;color:#fff8"></div></div>
 <div class="ov" id="how"><h1>طريقة اللعب</h1>
 <p>١) اتحرك يمين وشمال، وزر ⇅ بيقلب الجاذبية (وانت واقف على أرض أو سقف بس).<br>٢) لما تقلب، المرحلة كلها بتلف وبتبقى ماشي على السقف.<br>٣) ابعد عن الشوك الأحمر والمناشير الدوارة.<br>٤) وصّل للبوابة الدهبية بأقل وقت وأقل قلبات.</p>
-<p style="color:#9be8ff">كيبورد: الأسهم أو A D للحركة، مسافة أو W أو S للقلب، X إعادة.</p>
+<p style="color:#ffc2f0">كيبورد: الأسهم أو A D للحركة، مسافة أو W أو S للقلب، X إعادة.</p>
 <button class="btn" id="hok">تمام</button></div>
 <div class="ov" id="lvov"><h1>المراحل</h1><div id="lvs"></div><button class="btn s" id="lvback">رجوع</button></div>
 <div class="ov" id="win"><h1 id="wt">عدّيتها!</h1><p id="wd"></p><div class="row2"><button class="btn" id="wnext">المرحلة الجاية</button><button class="btn s" id="wagain">أعد المرحلة</button></div></div>
@@ -62,18 +62,19 @@ canvas{display:block;background:#0b1030;box-shadow:0 0 40px #5cf2ff22}
 <h2>اللي بيتخزن على جهازك</h2><p>تقدّمك في المراحل وأحسن نتائجك وإعداد الصوت بس، في تخزين المتصفح على جهازك. مبيتبعتوش لأي مكان، وتقدر تمسحهم من إعدادات المتصفح.</p>
 <h2>الاستضافة والمشاركة</h2><p>اللعبة مستضافة على GitHub Pages، وممكن تسجل بيانات تقنية عادية حسب سياسة GitHub، واللعبة نفسها مش بتستقبلها. مفيش مشاركة بيانات مع أي طرف تالت. زر المشاركة بيفتح قايمة المشاركة في جهازك أو بينسخ الرابط بس.</p>
 <h2>الأطفال</h2><p>اللعبة مناسبة لكل الأعمار، بدون عنف حقيقي ولا لغة مسيئة، ومش بتطلب أي معلومات شخصية.</p>
-<h2>تواصل</h2><p><a href="https://github.com/tinytalestime87/tinytalestime87.github.io/issues" style="color:#9be8ff">github.com/tinytalestime87/tinytalestime87.github.io/issues</a></p>
+<h2>تواصل</h2><p><a href="https://github.com/tinytalestime87/tinytalestime87.github.io/issues" style="color:#ffc2f0">github.com/tinytalestime87/tinytalestime87.github.io/issues</a></p>
 <div class="en"><h2>Privacy Policy: Gravity Flip (قلب الجاذبية)</h2><p style="max-width:none">Last updated: December 1, 2026. This game collects, transmits and sells no personal data. There are no accounts, ads or analytics. Your level progress and sound setting are stored only in your browser's local storage on your device. The game is hosted on GitHub Pages, which may keep standard technical logs under GitHub's own policy; the game does not receive them. No data is shared with third parties. The game has no real violence and asks for no personal information.</p></div>
 <p><button class="btn" id="pback">رجوع</button></p></div></div>
 <div id="rot">لف الموبايل أفقي 📱↔️</div>
 <script>
 (function(){
-var VER='g2-20261201-1600';window.__v=VER;
+var VER='g2-20261201-1730';window.__v=VER;
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),g=cv.getContext('2d');
 var TS=40,C=24,RW=13,PW=24,PH=34,GR=.6;
 // ---------- levels ----------
 // cmds: ['#',c,r,w,h] wall, ['^',c,r,w] floor spikes (point up), ['v',c,r,w] ceiling spikes (point down), ['saw',cx,cy,amp,period,phase,axis]
+var PAR=[3.3,3.3,4.7,4.5,3.6,5.5,3.9,4];
 var LV=[
 {n:'أول قلبة',h:'اضغط ⇅ عشان تقلب الجاذبية وتعدّي الحيطة',P:[2,11],E:[21,1],cm:[['#',10,5,1,7]]},
 {n:'الشوك',h:'الشوك على الأرض؟ امشي على السقف',P:[2,11],E:[21,11],cm:[['^',6,11,3],['v',12,1,3]]},
@@ -119,10 +120,10 @@ function tick(bits){
  frame++;
  if(hurt(P,frame)){state='dead';deadT=45;shake=10;snd('die');burst(P.x+PW/2,P.y+PH/2,'#ff4a5a',22);return}
  if(exitHit(P)){state='won';snd('win');burst(P.x+PW/2,P.y+PH/2,'#ffd23d',30);var tm=frame/60,bk='gf_best'+li,old=null;try{old=JSON.parse(localStorage.getItem(bk)||'null')}catch(e){}
-  var nb={t:old?Math.min(old.t,tm):tm,f:old?Math.min(old.f,flips):flips};try{localStorage.setItem(bk,JSON.stringify(nb));if(li+1>prog){prog=li+1;localStorage.setItem('gf_prog',prog)}}catch(e){}
+  var par=PAR[li],st=tm<=par*1.6?3:tm<=par*2.6?2:1,nb={t:old?Math.min(old.t,tm):tm,f:old?Math.min(old.f,flips):flips,s:Math.max(old&&old.s||0,st)};window.__st=st;try{localStorage.setItem(bk,JSON.stringify(nb));if(li+1>prog){prog=li+1;localStorage.setItem('gf_prog',prog)}}catch(e){}
   setTimeout(function(){showWin(tm,nb)},500);return}}
 function restart(){if(state==='menu')return;newRound()}
-function showWin(tm,nb){$('wt').textContent=li===LV.length-1?'خلصت كل المراحل! 🏆':'عدّيتها!';
+function showWin(tm,nb){var ss=window.__st||1;$('wt').textContent=(li===LV.length-1?'خلصت كل المراحل! 🏆 ':'عدّيتها! ')+'★'.repeat(ss)+'☆'.repeat(3-ss);
  $('wd').textContent='الوقت '+tm.toFixed(1)+' ثانية، '+flips+' قلبة. أحسن نتيجة: '+nb.t.toFixed(1)+' ثانية و'+nb.f+' قلبة.';$('wnext').style.display=li===LV.length-1?'none':'';$('win').style.display='flex'}
 function toast(t){var m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.opacity=0},2200)}
 // ---------- sound ----------
@@ -134,21 +135,24 @@ function burst(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.283,s=1+Mat
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 var T=0;
 function draw(){T++;var l=LV[li];g.save();if(shake>0){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
- var bg=g.createLinearGradient(0,0,0,520);bg.addColorStop(0,'#0b1030');bg.addColorStop(1,'#1b1450');g.fillStyle=bg;g.fillRect(0,0,960,520);
+ var bg=g.createLinearGradient(0,0,0,520);bg.addColorStop(0,'#1a0830');bg.addColorStop(1,'#3a0f4a');g.fillStyle=bg;g.fillRect(0,0,960,520);
  ang+=(angT-ang)*.16;if(Math.abs(angT-ang)<.002)ang=angT;
  g.save();g.translate(480,260);g.rotate(ang);g.translate(-480,-260);
- g.strokeStyle='rgba(120,130,255,.07)';g.lineWidth=1;for(var x=0;x<=960;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,520);g.stroke()}for(var y=0;y<=520;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(960,y);g.stroke()}
+ g.strokeStyle='rgba(255,140,230,.07)';g.lineWidth=1;for(var x=0;x<=960;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,520);g.stroke()}for(var y=0;y<=520;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(960,y);g.stroke()}
  for(var r=0;r<RW;r++)for(var c=0;c<C;c++){var ch=l.gr[r][c],x=c*TS,y=r*TS;
-  if(ch==='#'){g.fillStyle='#262b66';g.fillRect(x,y,TS,TS);g.fillStyle='#3a41a0';if(r>0&&l.gr[r-1][c]!=='#')g.fillRect(x,y,TS,4);if(r<RW-1&&l.gr[r+1][c]!=='#')g.fillRect(x,y+TS-4,TS,4);g.strokeStyle='rgba(0,0,0,.25)';g.strokeRect(x+.5,y+.5,TS-1,TS-1)}
+  if(ch==='#'){g.fillStyle='#4a1f66';g.fillRect(x,y,TS,TS);g.fillStyle='#7a3ab0';if(r>0&&l.gr[r-1][c]!=='#')g.fillRect(x,y,TS,4);if(r<RW-1&&l.gr[r+1][c]!=='#')g.fillRect(x,y+TS-4,TS,4);g.strokeStyle='rgba(0,0,0,.25)';g.strokeRect(x+.5,y+.5,TS-1,TS-1)}
   else if(ch==='^'||ch==='v'){g.fillStyle='#ff4a5a';g.shadowColor='#ff4a5a';g.shadowBlur=8;for(var k=0;k<2;k++){g.beginPath();if(ch==='^'){g.moveTo(x+k*20+1,y+TS);g.lineTo(x+k*20+10,y+TS*.5);g.lineTo(x+k*20+19,y+TS)}else{g.moveTo(x+k*20+1,y);g.lineTo(x+k*20+10,y+TS*.5);g.lineTo(x+k*20+19,y)}g.fill()}g.shadowBlur=0}}
  l.saws.forEach(function(s){var p=sawPos(s,frame);g.save();g.translate(p.x,p.y);g.rotate(T*.25);g.fillStyle='#ffb020';g.shadowColor='#ff7a20';g.shadowBlur=10;g.beginPath();for(var i=0;i<16;i++){var a=i/16*6.283,rad=i%2?11:16;g.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}g.closePath();g.fill();g.shadowBlur=0;g.fillStyle='#14183f';g.beginPath();g.arc(0,0,4,0,6.283);g.fill();g.restore()});
  var E=l.E,ex=(E[0]+.5)*TS,ey=(E[1]+.5)*TS;g.save();g.translate(ex,ey);var pu=1+Math.sin(T*.08)*.08;g.scale(pu,pu);var rg=g.createRadialGradient(0,0,2,0,0,26);rg.addColorStop(0,'#fff6b0');rg.addColorStop(.5,'#ffd23d');rg.addColorStop(1,'rgba(255,210,61,0)');g.fillStyle=rg;g.beginPath();g.ellipse(0,0,20,30,0,0,6.283);g.fill();g.restore();
- if(state!=='dead'){g.save();var x=P.x,y=P.y,col='#5cf2ff';g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;rr(x,y,PW,PH,8);g.fill();g.shadowBlur=0;
-  var ey2=P.gv>0?y+12:y+PH-12,ex1=P.f>0?1:-1;g.fillStyle='#fff';g.beginPath();g.arc(x+8,ey2,4.6,0,6.283);g.arc(x+17,ey2,4.6,0,6.283);g.fill();g.fillStyle='#0b1030';g.beginPath();g.arc(x+8+ex1*1.8,ey2+.5*P.gv,2.2,0,6.283);g.arc(x+17+ex1*1.8,ey2+.5*P.gv,2.2,0,6.283);g.fill();g.restore()}
+ if(state!=='dead'){g.save();var x=P.x,y=P.y,gv=P.gv;g.translate(x+PW/2,y+PH/2);if(gv<0)g.scale(1,-1);
+  g.shadowColor='#ff6bd6';g.shadowBlur=14;g.fillStyle='#ff6bd6';rr(-PW/2,-PH/2+8,PW,PH-8,9);g.fill();g.beginPath();g.arc(0,-PH/2+11,PW/2,0,6.283);g.fill();g.shadowBlur=0;
+  g.strokeStyle='#ffc2f0';g.lineWidth=2;g.beginPath();g.moveTo(0,-PH/2);g.lineTo(0,-PH/2-6);g.stroke();g.fillStyle='#ffe066';g.beginPath();g.arc(0,-PH/2-7,3,0,6.283);g.fill();
+  var vx=P.f>0?1:-1;g.fillStyle='#1a0830';rr(-PW/2+2+(vx>0?3:0),-PH/2+6,PW-8,13,6);g.fill();g.fillStyle='#7fe9ff';g.beginPath();g.arc(-2+vx*4,-PH/2+12,2.4,0,6.283);g.arc(5+vx*4,-PH/2+12,2.4,0,6.283);g.fill();
+  g.fillStyle='#c24fa6';g.fillRect(-PW/2+3,PH/2-7,7,7);g.fillRect(PW/2-10,PH/2-7,7,7);g.restore()}
  for(var q=parts.length-1;q>=0;q--){var p=parts[q];p.x+=p.vx;p.y+=p.vy;p.vy+=.2*P.gv;p.l--;if(p.l<=0){parts.splice(q,1);continue}g.globalAlpha=Math.min(1,p.l/20);g.fillStyle=p.c;g.fillRect(p.x,p.y,4,4)}g.globalAlpha=1;
  g.restore();
  g.fillStyle='#fff';g.font='700 18px "Noto Kufi Arabic",Tahoma,sans-serif';g.textAlign='center';g.fillText('المرحلة '+(li+1)+': '+l.n,480,26);
- g.font='600 14px "Noto Kufi Arabic",Tahoma,sans-serif';g.fillStyle='#9be8ff';g.fillText((frame/60).toFixed(1)+' ث  ·  '+flips+' قلبة',480,46);
+ g.font='600 14px "Noto Kufi Arabic",Tahoma,sans-serif';g.fillStyle='#ffc2f0';g.fillText((frame/60).toFixed(1)+' ث  ·  '+flips+' قلبة',480,46);
  if(hintT>0&&state==='play'){hintT--;g.globalAlpha=Math.min(1,hintT/40);g.font='700 20px "Noto Kufi Arabic",Tahoma,sans-serif';var w=g.measureText(l.h).width;g.fillStyle='rgba(7,10,31,.7)';rr(480-w/2-14,226,w+28,34,10);g.fill();g.fillStyle='#fff';g.fillText(l.h,480,250);g.globalAlpha=1}
  g.restore()}
 // ---------- loop / input ----------
@@ -169,7 +173,7 @@ function goFull(){try{var d=document.documentElement;if(!document.fullscreenElem
 function ctl(on){['bl','br','bj'].forEach(function(i){$(i).style.display=(on&&document.body.classList.contains('co'))?'':'none'});['brs','bmenu'].forEach(function(i){$(i).style.display=on?'':'none'})}
 function showMenu(){state='menu';$('menu').style.display='flex';ctl(false);$('win').style.display='none'}
 function play(i){$('menu').style.display='none';$('lvov').style.display='none';$('how').style.display='none';goFull();loadLevel(i)}
-function lvList(){var h='';LV.forEach(function(l,i){var b=null;try{b=JSON.parse(localStorage.getItem('gf_best'+i)||'null')}catch(e){}h+='<button class="lv'+(i>prog?' lock':'')+'" data-i="'+i+'">'+(i+1)+'. '+l.n+'<small>'+(i>prog?'مقفولة':(b?b.t.toFixed(1)+' ث · '+b.f+' قلبة':'جديدة'))+'</small></button>'});$('lvs').innerHTML=h;
+function lvList(){var h='';LV.forEach(function(l,i){var b=null;try{b=JSON.parse(localStorage.getItem('gf_best'+i)||'null')}catch(e){}h+='<button class="lv'+(i>prog?' lock':'')+'" data-i="'+i+'">'+(i+1)+'. '+l.n+'<small>'+(i>prog?'مقفولة':(b?'★'.repeat(b.s||1)+' '+b.t.toFixed(1)+' ث · '+b.f+' قلبة':'جديدة'))+'</small></button>'});$('lvs').innerHTML=h;
  [].forEach.call($('lvs').querySelectorAll('.lv'),function(b){b.addEventListener('click',function(){var i=+b.getAttribute('data-i');if(i<=prog){ainit();play(i)}})})}
 tap('mplay',function(){var first=false;try{first=!localStorage.getItem('gf_seen');localStorage.setItem('gf_seen','1')}catch(e){}if(first){$('how').style.display='flex'}else play(Math.min(prog,LV.length-1))});
 tap('hok',function(){$('how').style.display='none';play(Math.min(prog,LV.length-1))});
